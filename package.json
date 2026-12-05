@@ -1,0 +1,11 @@
+{
+  "name": "hibi-japanese",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs",
+    "test": "node scripts/build.mjs && node --test"
+  },
+  "engines": { "node": ">=22" }
+}

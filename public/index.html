@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fdfdfc">
+  <meta name="description" content="Practice everyday English-to-Japanese translation and learn from GPT feedback.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/style.css">
+  <title>Hibi Japanese</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" lang="ja" aria-hidden="true">日</span>
+        <span>Hibi Japanese</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <button class="nav-link" id="practice-tab" type="button" aria-current="page">Practice</button>
+        <button class="nav-link" id="progress-tab" type="button">Progress</button>
+      </nav>
+      <button class="top-action" id="install" type="button">Install app</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="practice">
+      <div class="intro">
+        <h1>Practice</h1>
+        <p>English to Japanese</p>
+      </div>
+      <div class="layout">
+        <div class="practice-column">
+          <section class="exercise" aria-labelledby="prompt">
+            <div class="exercise-meta">
+              <span id="exercise-level" class="level"></span>
+              <span id="exercise-place"></span>
+              <span id="exercise-review" class="review-tag" hidden>Review</span>
+            </div>
+            <div class="exercise-body">
+              <p id="context" class="context"></p>
+              <h2 id="prompt" tabindex="-1"></h2>
+            </div>
+            <form id="answer-form">
+              <div class="label-row">
+                <label for="answer">Your translation</label>
+                <span id="count"></span>
+              </div>
+              <textarea id="answer" rows="3" maxlength="500" lang="ja" spellcheck="false" autocapitalize="off" placeholder="日本語で入力…" aria-describedby="connection"></textarea>
+              <div class="actions" id="answer-actions">
+                <button class="primary" id="submit" type="submit">Check translation</button>
+                <button class="quiet" id="next" type="button">Skip exercise</button>
+              </div>
+              <p id="connection" class="status" role="status"></p>
+              <a id="sign-in" class="sign-in" href="/" hidden>Sign in again</a>
+            </form>
+            <section class="feedback" id="feedback" aria-labelledby="feedback-title" hidden>
+              <div class="feedback-head">
+                <h2 id="feedback-title" tabindex="-1">Your feedback</h2>
+                <span class="verdict" id="verdict"></span>
+                <p id="worked"></p>
+                <p id="correction"></p>
+              </div>
+              <div class="note">
+                <h3 id="grammar-title"></h3>
+                <p id="grammar"></p>
+                <p class="jp" id="example-ja" lang="ja"></p>
+                <p class="muted" id="example-en"></p>
+              </div>
+              <div class="reference">
+                <h3>Reference translation</h3>
+                <p class="jp" id="reference" lang="ja"></p>
+                <p class="muted" id="readings" lang="ja"></p>
+              </div>
+              <p id="credit-event" class="accent"></p>
+            </section>
+            <footer class="lesson-reference">
+              <p id="goal" class="goal"></p>
+              <a class="lesson" id="lesson" target="_blank" rel="noopener noreferrer"></a>
+            </footer>
+          </section>
+        </div>
+
+        <aside aria-label="Practice settings">
+          <section class="index-section" aria-labelledby="situations-heading">
+            <h2 id="situations-heading">Choose a situation</h2>
+            <div id="places" class="place-list" role="group" aria-label="Filter exercises by situation"></div>
+            <button id="variation" class="quiet variation" type="button">Generate a variation</button>
+          </section>
+          <section class="index-section path" aria-labelledby="path-heading">
+            <div class="side-heading">
+              <h2 id="path-heading">Learning path</h2>
+              <button id="change-level" class="quiet" type="button">Change start level</button>
+            </div>
+            <p id="path-summary"></p>
+            <progress id="mastery" value="0" aria-label="Patterns mastered"></progress>
+            <p id="path-detail"></p>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section id="progress" hidden>
+      <div class="intro">
+        <h1>Your progress</h1>
+      </div>
+      <div class="layout">
+        <section class="record-section" aria-labelledby="patterns-heading">
+          <h2 id="patterns-heading">Grammar patterns</h2>
+          <div id="patterns"></div>
+        </section>
+        <section class="record-section" aria-labelledby="history-heading">
+          <h2 id="history-heading">Recent attempts</h2>
+          <div id="history"></div>
+        </section>
+      </div>
+    </section>
+    <noscript><p>Enable JavaScript to practice and save your progress.</p></noscript>
+  </main>
+
+  <dialog id="level-dialog" aria-labelledby="level-heading">
+    <div class="dialog-body">
+      <h2 id="level-heading">Where would you like to start?</h2>
+      <p>Choose a starting level. You can change it anytime.</p>
+      <div class="dialog-options">
+        <button type="button" data-level="A1"><strong>A1 · Starter</strong><span>Short requests, questions, and plans.</span></button>
+        <button type="button" data-level="A2"><strong>A2 · Elementary</strong><span>Directions, reasons, and connected sentences.</span></button>
+      </div>
+      <form method="dialog"><button class="quiet">Close</button></form>
+    </div>
+  </dialog>
+  <dialog id="install-dialog" aria-labelledby="install-heading">
+    <div class="dialog-body">
+      <h2 id="install-heading">Install Hibi Japanese</h2>
+      <p>On iPhone, open Hibi in Safari, tap Share, then Add to Home Screen.</p>
+      <p>On Android, open your browser menu and choose Install app or Add to Home screen.</p>
+      <form method="dialog"><button class="primary">Done</button></form>
+    </div>
+  </dialog>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

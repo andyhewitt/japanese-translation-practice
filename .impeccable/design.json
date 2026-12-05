@@ -1,0 +1,394 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T01:00:01Z",
+  "title": "Design System for Hibi Japanese",
+  "extensions": {
+    "colorMeta": {
+      "desk": {
+        "role": "neutral",
+        "displayName": "Paper Desk",
+        "canonical": "#f5f5f3",
+        "tonalRamp": [
+          "oklch(15% 0.0011 106.45)",
+          "oklch(27% 0.0020 106.45)",
+          "oklch(38% 0.0026 106.45)",
+          "oklch(50% 0.0026 106.45)",
+          "oklch(61% 0.0026 106.45)",
+          "oklch(73% 0.0026 106.45)",
+          "oklch(84% 0.0024 106.45)",
+          "oklch(95% 0.0007 106.45)"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Worksheet Paper",
+        "canonical": "#fdfdfc",
+        "tonalRamp": [
+          "oklch(15% 0.0006 106.42)",
+          "oklch(27% 0.0010 106.42)",
+          "oklch(38% 0.0013 106.42)",
+          "oklch(50% 0.0013 106.42)",
+          "oklch(61% 0.0013 106.42)",
+          "oklch(73% 0.0013 106.42)",
+          "oklch(84% 0.0012 106.42)",
+          "oklch(95% 0.0004 106.42)"
+        ]
+      },
+      "annotation": {
+        "role": "neutral",
+        "displayName": "Annotation Paper",
+        "canonical": "#f1f1ee",
+        "tonalRamp": [
+          "oklch(15% 0.0017 106.47)",
+          "oklch(27% 0.0031 106.47)",
+          "oklch(38% 0.0040 106.47)",
+          "oklch(50% 0.0040 106.47)",
+          "oklch(61% 0.0040 106.47)",
+          "oklch(73% 0.0040 106.47)",
+          "oklch(84% 0.0035 106.47)",
+          "oklch(95% 0.0011 106.47)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Charcoal Ink",
+        "canonical": "#232321",
+        "tonalRamp": [
+          "oklch(15% 0.0016 106.66)",
+          "oklch(27% 0.0028 106.66)",
+          "oklch(38% 0.0037 106.66)",
+          "oklch(50% 0.0037 106.66)",
+          "oklch(61% 0.0037 106.66)",
+          "oklch(73% 0.0037 106.66)",
+          "oklch(84% 0.0033 106.66)",
+          "oklch(95% 0.0010 106.66)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "canonical": "#585855",
+        "tonalRamp": [
+          "oklch(15% 0.0020 106.59)",
+          "oklch(27% 0.0037 106.59)",
+          "oklch(38% 0.0048 106.59)",
+          "oklch(50% 0.0048 106.59)",
+          "oklch(61% 0.0048 106.59)",
+          "oklch(73% 0.0048 106.59)",
+          "oklch(84% 0.0042 106.59)",
+          "oklch(95% 0.0013 106.59)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Paper Rule",
+        "canonical": "#d3d3ce",
+        "tonalRamp": [
+          "oklch(15% 0.0029 106.54)",
+          "oklch(27% 0.0052 106.54)",
+          "oklch(38% 0.0068 106.54)",
+          "oklch(50% 0.0068 106.54)",
+          "oklch(61% 0.0068 106.54)",
+          "oklch(73% 0.0068 106.54)",
+          "oklch(84% 0.0060 106.54)",
+          "oklch(95% 0.0019 106.54)"
+        ]
+      },
+      "field-line": {
+        "role": "neutral",
+        "displayName": "Control Edge",
+        "canonical": "#84847c",
+        "tonalRamp": [
+          "oklch(15% 0.0051 106.74)",
+          "oklch(27% 0.0091 106.74)",
+          "oklch(38% 0.0118 106.74)",
+          "oklch(50% 0.0118 106.74)",
+          "oklch(61% 0.0118 106.74)",
+          "oklch(73% 0.0118 106.74)",
+          "oklch(84% 0.0105 106.74)",
+          "oklch(95% 0.0033 106.74)"
+        ]
+      },
+      "soft": {
+        "role": "neutral",
+        "displayName": "Soft Gray",
+        "canonical": "#e7e7e2",
+        "tonalRamp": [
+          "oklch(15% 0.0029 106.53)",
+          "oklch(27% 0.0052 106.53)",
+          "oklch(38% 0.0067 106.53)",
+          "oklch(50% 0.0067 106.53)",
+          "oklch(61% 0.0067 106.53)",
+          "oklch(73% 0.0067 106.53)",
+          "oklch(84% 0.0059 106.53)",
+          "oklch(95% 0.0019 106.53)"
+        ]
+      },
+      "gold": {
+        "role": "primary",
+        "displayName": "Action Gold",
+        "canonical": "#fac337",
+        "tonalRamp": [
+          "oklch(15% 0.0676 85.63)",
+          "oklch(27% 0.1218 85.63)",
+          "oklch(38% 0.1578 85.63)",
+          "oklch(50% 0.1578 85.63)",
+          "oklch(61% 0.1578 85.63)",
+          "oklch(73% 0.1578 85.63)",
+          "oklch(84% 0.1403 85.63)",
+          "oklch(95% 0.0438 85.63)"
+        ]
+      },
+      "gold-hover": {
+        "role": "primary",
+        "displayName": "Pressed Gold",
+        "canonical": "#f0b62c",
+        "tonalRamp": [
+          "oklch(15% 0.0665 83.44)",
+          "oklch(27% 0.1197 83.44)",
+          "oklch(38% 0.1551 83.44)",
+          "oklch(50% 0.1551 83.44)",
+          "oklch(61% 0.1551 83.44)",
+          "oklch(73% 0.1551 83.44)",
+          "oklch(84% 0.1379 83.44)",
+          "oklch(95% 0.0431 83.44)"
+        ]
+      },
+      "gold-edge": {
+        "role": "primary",
+        "displayName": "Gold Edge",
+        "canonical": "#88641e",
+        "tonalRamp": [
+          "oklch(15% 0.0412 79.94)",
+          "oklch(27% 0.0741 79.94)",
+          "oklch(38% 0.0961 79.94)",
+          "oklch(50% 0.0961 79.94)",
+          "oklch(61% 0.0961 79.94)",
+          "oklch(73% 0.0961 79.94)",
+          "oklch(84% 0.0854 79.94)",
+          "oklch(95% 0.0267 79.94)"
+        ]
+      },
+      "marker": {
+        "role": "warning",
+        "displayName": "Pale Gold",
+        "canonical": "#fce9a9",
+        "tonalRamp": [
+          "oklch(15% 0.0359 93.52)",
+          "oklch(27% 0.0646 93.52)",
+          "oklch(38% 0.0838 93.52)",
+          "oklch(50% 0.0838 93.52)",
+          "oklch(61% 0.0838 93.52)",
+          "oklch(73% 0.0838 93.52)",
+          "oklch(84% 0.0745 93.52)",
+          "oklch(95% 0.0233 93.52)"
+        ]
+      },
+      "focus": {
+        "role": "secondary",
+        "displayName": "Deep Patina",
+        "canonical": "#19665d",
+        "tonalRamp": [
+          "oklch(15% 0.0315 183.58)",
+          "oklch(27% 0.0568 183.58)",
+          "oklch(38% 0.0736 183.58)",
+          "oklch(50% 0.0736 183.58)",
+          "oklch(61% 0.0736 183.58)",
+          "oklch(73% 0.0736 183.58)",
+          "oklch(84% 0.0654 183.58)",
+          "oklch(95% 0.0204 183.58)"
+        ]
+      },
+      "state": {
+        "role": "secondary",
+        "displayName": "Pale Patina",
+        "canonical": "#e2efeb",
+        "tonalRamp": [
+          "oklch(15% 0.0063 175.71)",
+          "oklch(27% 0.0114 175.71)",
+          "oklch(38% 0.0148 175.71)",
+          "oklch(50% 0.0148 175.71)",
+          "oklch(61% 0.0148 175.71)",
+          "oklch(73% 0.0148 175.71)",
+          "oklch(84% 0.0131 175.71)",
+          "oklch(95% 0.0041 175.71)"
+        ]
+      },
+      "error": {
+        "role": "error",
+        "displayName": "Vermilion",
+        "canonical": "#a13326",
+        "tonalRamp": [
+          "oklch(15% 0.0633 30.05)",
+          "oklch(27% 0.1139 30.05)",
+          "oklch(38% 0.1477 30.05)",
+          "oklch(50% 0.1477 30.05)",
+          "oklch(61% 0.1477 30.05)",
+          "oklch(73% 0.1477 30.05)",
+          "oklch(84% 0.1313 30.05)",
+          "oklch(95% 0.0410 30.05)"
+        ]
+      },
+      "dialog-backdrop": {
+        "role": "neutral",
+        "displayName": "Charcoal Backdrop",
+        "canonical": "#23232199",
+        "tonalRamp": [
+          "oklch(15% 0.0016 106.66)",
+          "oklch(27% 0.0028 106.66)",
+          "oklch(38% 0.0037 106.66)",
+          "oklch(50% 0.0037 106.66)",
+          "oklch(61% 0.0037 106.66)",
+          "oklch(73% 0.0037 106.66)",
+          "oklch(84% 0.0033 106.66)",
+          "oklch(95% 0.0010 106.66)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Page title",
+        "purpose": "Page-level titles in the display face."
+      },
+      "prompt": {
+        "displayName": "Exercise prompt",
+        "purpose": "Largest English text in the exercise."
+      },
+      "title": {
+        "displayName": "Section title",
+        "purpose": "Headings for practice settings and progress records."
+      },
+      "body": {
+        "displayName": "Interface body",
+        "purpose": "Instructions, situational context, and supporting text."
+      },
+      "label": {
+        "displayName": "Exercise metadata",
+        "purpose": "Level and situation labels in the upper band."
+      },
+      "action": {
+        "displayName": "Action",
+        "purpose": "Primary and quiet button labels."
+      },
+      "japanese-editor": {
+        "displayName": "Japanese writing",
+        "purpose": "Answer text aligned with the worksheet rules."
+      },
+      "japanese-example": {
+        "displayName": "Japanese example",
+        "purpose": "Grammar examples and reference translations."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "assessment-in",
+        "value": "220ms ease-out",
+        "purpose": "Ease the assessment fill from the neutral wash to annotation paper when the learner permits motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stacked worksheet",
+        "value": "800px"
+      },
+      {
+        "name": "compact header",
+        "value": "540px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Check the translation or continue after an accepted answer.",
+      "html": "<button class=\"primary\" type=\"button\">Check translation</button>",
+      "css": ":host {  --desk: #f5f5f3;\n  --sheet: #fdfdfc;\n  --annotation: #f1f1ee;\n  --ink: #232321;\n  --muted: #585855;\n  --line: #d3d3ce;\n  --field-line: #84847c;\n  --soft: #e7e7e2;\n  --gold: #fac337;\n  --gold-hover: #f0b62c;\n  --gold-edge: #88641e;\n  --marker: #fce9a9;\n  --focus: #19665d;\n  --state: #e2efeb;\n  --error: #a13326;\n  --dialog-backdrop: #23232199;\n  --font: \"Avenir Next\", \"Segoe UI\", system-ui, sans-serif;\n  --font-display: \"Barlow Semi Condensed\", var(--font);\n  --font-ja: \"Hiragino Sans\", \"Yu Gothic\", Meiryo, system-ui, sans-serif;\n  --gutter: clamp(16px, 5vw, 72px);\n  --inset: clamp(20px, 4vw, 52px); font-family: var(--font); color: var(--ink); line-height: 1.55; } *, *::before, *::after { box-sizing: border-box; } h2, h3, p { margin: 0; } button, textarea { font: inherit; } button { cursor: pointer; } :focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }\n.primary, .quiet {\n  min-height: 44px;\n  padding: 8px 14px;\n  font-size: .9375rem;\n  font-weight: 650;\n}\n.primary {\n  border: 1px solid var(--gold-edge);\n  background: var(--gold);\n  color: var(--ink);\n}\n.primary:hover:enabled, .primary:active:enabled { background: var(--gold-hover); }"
+    },
+    {
+      "name": "Quiet button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Offer a secondary action near the primary action.",
+      "html": "<button class=\"quiet\" type=\"button\">Skip exercise</button>",
+      "css": ":host {  --desk: #f5f5f3;\n  --sheet: #fdfdfc;\n  --annotation: #f1f1ee;\n  --ink: #232321;\n  --muted: #585855;\n  --line: #d3d3ce;\n  --field-line: #84847c;\n  --soft: #e7e7e2;\n  --gold: #fac337;\n  --gold-hover: #f0b62c;\n  --gold-edge: #88641e;\n  --marker: #fce9a9;\n  --focus: #19665d;\n  --state: #e2efeb;\n  --error: #a13326;\n  --dialog-backdrop: #23232199;\n  --font: \"Avenir Next\", \"Segoe UI\", system-ui, sans-serif;\n  --font-display: \"Barlow Semi Condensed\", var(--font);\n  --font-ja: \"Hiragino Sans\", \"Yu Gothic\", Meiryo, system-ui, sans-serif;\n  --gutter: clamp(16px, 5vw, 72px);\n  --inset: clamp(20px, 4vw, 52px); font-family: var(--font); color: var(--ink); line-height: 1.55; } *, *::before, *::after { box-sizing: border-box; } h2, h3, p { margin: 0; } button, textarea { font: inherit; } button { cursor: pointer; } :focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }\n.primary, .quiet {\n  min-height: 44px;\n  padding: 8px 14px;\n  font-size: .9375rem;\n  font-weight: 650;\n}\n.quiet {\n  border: 1px solid transparent;\n  color: var(--ink);\n  background: transparent;\n}\n.quiet:hover:enabled { background: var(--soft); }"
+    },
+    {
+      "name": "Ruled translation editor",
+      "kind": "input",
+      "refersTo": "translation-editor",
+      "description": "Write Japanese at the same line height as the worksheet ruling.",
+      "html": "<div class=\"label-row\"><label for=\"answer\">Your translation</label><span id=\"count\">0 / 500</span></div><textarea id=\"answer\" rows=\"3\" maxlength=\"500\" lang=\"ja\" placeholder=\"日本語で入力…\"></textarea>",
+      "css": ":host {  --desk: #f5f5f3;\n  --sheet: #fdfdfc;\n  --annotation: #f1f1ee;\n  --ink: #232321;\n  --muted: #585855;\n  --line: #d3d3ce;\n  --field-line: #84847c;\n  --soft: #e7e7e2;\n  --gold: #fac337;\n  --gold-hover: #f0b62c;\n  --gold-edge: #88641e;\n  --marker: #fce9a9;\n  --focus: #19665d;\n  --state: #e2efeb;\n  --error: #a13326;\n  --dialog-backdrop: #23232199;\n  --font: \"Avenir Next\", \"Segoe UI\", system-ui, sans-serif;\n  --font-display: \"Barlow Semi Condensed\", var(--font);\n  --font-ja: \"Hiragino Sans\", \"Yu Gothic\", Meiryo, system-ui, sans-serif;\n  --gutter: clamp(16px, 5vw, 72px);\n  --inset: clamp(20px, 4vw, 52px); font-family: var(--font); color: var(--ink); line-height: 1.55; } *, *::before, *::after { box-sizing: border-box; } h2, h3, p { margin: 0; } button, textarea { font: inherit; } button { cursor: pointer; } :focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }\n.label-row {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: 12px;\n  margin-block-end: 8px;\n}\nlabel { font-weight: 700; }\n#count {\n  color: var(--muted);\n  font-size: .8125rem;\n  font-variant-numeric: tabular-nums;\n  white-space: nowrap;\n}\ntextarea {\n  display: block;\n  width: 100%;\n  min-height: 146px;\n  resize: vertical;\n  padding: 9px 14px;\n  border: 1px solid var(--field-line);\n  border-radius: 0;\n  color: var(--ink);\n  caret-color: var(--focus);\n  background-color: var(--sheet);\n  background-image: linear-gradient(to bottom, transparent calc(100% - 1px), var(--soft) 0);\n  background-origin: content-box;\n  background-clip: content-box;\n  background-size: 100% 2rem;\n  font: 400 1.0625rem/2rem var(--font-ja);\n}\ntextarea::placeholder { color: var(--muted); opacity: 1; }\ntextarea:hover, textarea:focus { border-color: var(--focus); }\ntextarea:read-only { background-color: var(--desk); }"
+    },
+    {
+      "name": "Main navigation",
+      "kind": "nav",
+      "refersTo": "topbar",
+      "description": "Mark the current view with a dark gold underline.",
+      "html": "<div class=\"topbar\"><div class=\"topbar-inner\"><a class=\"brand\" href=\"/\"><span class=\"brand-mark\" lang=\"ja\" aria-hidden=\"true\">日</span><span>Hibi Japanese</span></a><nav aria-label=\"Main navigation\"><button class=\"nav-link\" aria-current=\"page\">Practice</button><button class=\"nav-link\">Progress</button></nav><button class=\"top-action\">Install app</button></div></div>",
+      "css": ":host {  --desk: #f5f5f3;\n  --sheet: #fdfdfc;\n  --annotation: #f1f1ee;\n  --ink: #232321;\n  --muted: #585855;\n  --line: #d3d3ce;\n  --field-line: #84847c;\n  --soft: #e7e7e2;\n  --gold: #fac337;\n  --gold-hover: #f0b62c;\n  --gold-edge: #88641e;\n  --marker: #fce9a9;\n  --focus: #19665d;\n  --state: #e2efeb;\n  --error: #a13326;\n  --dialog-backdrop: #23232199;\n  --font: \"Avenir Next\", \"Segoe UI\", system-ui, sans-serif;\n  --font-display: \"Barlow Semi Condensed\", var(--font);\n  --font-ja: \"Hiragino Sans\", \"Yu Gothic\", Meiryo, system-ui, sans-serif;\n  --gutter: clamp(16px, 5vw, 72px);\n  --inset: clamp(20px, 4vw, 52px); font-family: var(--font); color: var(--ink); line-height: 1.55; } *, *::before, *::after { box-sizing: border-box; } h2, h3, p { margin: 0; } button, textarea { font: inherit; } button { cursor: pointer; } :focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }\n.topbar { color: var(--ink); background: var(--sheet); border-bottom: 1px solid var(--line); }\n.topbar-inner, .shell {\n  width: min(100%, 1392px);\n  margin-inline: auto;\n  padding-inline: var(--gutter);\n}\n.topbar-inner {\n  min-height: 68px;\n  display: flex;\n  align-items: center;\n  gap: 40px;\n}\n.brand {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 11px;\n  color: inherit;\n  text-decoration: none;\n  font-weight: 700;\n  line-height: 1.2;\n}\n.brand-mark {\n  display: grid;\n  width: 32px;\n  height: 32px;\n  place-items: center;\n  border: 1px solid currentColor;\n  font: 600 1.125rem/1 var(--font-ja);\n}\nnav { display: flex; align-self: stretch; gap: 6px; }\n.nav-link {\n  position: relative;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  min-height: 44px;\n  padding: 0 16px;\n  font-weight: 600;\n}\n.nav-link:hover, .top-action:hover { background: var(--soft); }\n.nav-link[aria-current=\"page\"]::after {\n  position: absolute;\n  inset: auto 16px 0;\n  height: 3px;\n  background: var(--gold-edge);\n  content: \"\";\n}\n\n.top-action {\n  min-height: 44px;\n  margin-inline-start: auto;\n  padding: 6px 12px;\n  border: 1px solid var(--field-line);\n  background: transparent;\n  color: inherit;\n  font-size: .875rem;\n  font-weight: 600;\n  white-space: nowrap;\n}\n@media (max-width: 540px) {\n  .topbar-inner {\n    display: grid;\n    grid-template-columns: minmax(0, 1fr) auto;\n    align-items: center;\n    column-gap: 12px;\n    row-gap: 3px;\n    padding-block-start: 6px;\n  }\n  nav { grid-area: 2 / 1 / auto / -1; margin-inline-start: -8px; }\n  .top-action { grid-area: 1 / 2; }\n  .nav-link { padding-inline: 8px; }\n  .nav-link[aria-current=\"page\"]::after { inset-inline: 8px; }\n}"
+    },
+    {
+      "name": "Level and review tags",
+      "kind": "chip",
+      "refersTo": "level-tag",
+      "description": "Identify the level and mark an exercise due for review.",
+      "html": "<div class=\"exercise-meta\"><span class=\"level\">A1</span><span>Café</span><span class=\"review-tag\">Review</span></div>",
+      "css": ":host {  --desk: #f5f5f3;\n  --sheet: #fdfdfc;\n  --annotation: #f1f1ee;\n  --ink: #232321;\n  --muted: #585855;\n  --line: #d3d3ce;\n  --field-line: #84847c;\n  --soft: #e7e7e2;\n  --gold: #fac337;\n  --gold-hover: #f0b62c;\n  --gold-edge: #88641e;\n  --marker: #fce9a9;\n  --focus: #19665d;\n  --state: #e2efeb;\n  --error: #a13326;\n  --dialog-backdrop: #23232199;\n  --font: \"Avenir Next\", \"Segoe UI\", system-ui, sans-serif;\n  --font-display: \"Barlow Semi Condensed\", var(--font);\n  --font-ja: \"Hiragino Sans\", \"Yu Gothic\", Meiryo, system-ui, sans-serif;\n  --gutter: clamp(16px, 5vw, 72px);\n  --inset: clamp(20px, 4vw, 52px); font-family: var(--font); color: var(--ink); line-height: 1.55; } *, *::before, *::after { box-sizing: border-box; } h2, h3, p { margin: 0; } button, textarea { font: inherit; } button { cursor: pointer; } :focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }\n.exercise-meta {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px 12px;\n  min-height: 48px;\n  padding: 6px var(--inset);\n  border-bottom: 1px solid var(--line);\n  background: var(--annotation);\n  color: var(--ink);\n  font-size: .875rem;\n  font-weight: 650;\n}\n.level, .review-tag, .verdict {\n  display: inline-block;\n  padding: 2px 8px;\n  background: var(--soft);\n  color: var(--ink);\n}\n.review-tag { margin-inline-start: auto; background: var(--marker); }"
+    },
+    {
+      "name": "Situation index",
+      "kind": "custom",
+      "description": "Mark a situation with a filled row and small teal square.",
+      "html": "<section class=\"index-section\"><h2>Choose a situation</h2><div class=\"place-list\" role=\"group\" aria-label=\"Filter exercises by situation\"><button type=\"button\" aria-pressed=\"true\">Any situation</button><button type=\"button\" aria-pressed=\"false\">Café</button><button type=\"button\" aria-pressed=\"false\">Supermarket</button></div></section>",
+      "css": ":host {  --desk: #f5f5f3;\n  --sheet: #fdfdfc;\n  --annotation: #f1f1ee;\n  --ink: #232321;\n  --muted: #585855;\n  --line: #d3d3ce;\n  --field-line: #84847c;\n  --soft: #e7e7e2;\n  --gold: #fac337;\n  --gold-hover: #f0b62c;\n  --gold-edge: #88641e;\n  --marker: #fce9a9;\n  --focus: #19665d;\n  --state: #e2efeb;\n  --error: #a13326;\n  --dialog-backdrop: #23232199;\n  --font: \"Avenir Next\", \"Segoe UI\", system-ui, sans-serif;\n  --font-display: \"Barlow Semi Condensed\", var(--font);\n  --font-ja: \"Hiragino Sans\", \"Yu Gothic\", Meiryo, system-ui, sans-serif;\n  --gutter: clamp(16px, 5vw, 72px);\n  --inset: clamp(20px, 4vw, 52px); font-family: var(--font); color: var(--ink); line-height: 1.55; } *, *::before, *::after { box-sizing: border-box; } h2, h3, p { margin: 0; } button, textarea { font: inherit; } button { cursor: pointer; } :focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }\n.index-section { border-top: 1px solid var(--line); }\n.index-section h2, .record-section h2 {\n  color: var(--ink);\n  font-size: 1.125rem;\n  font-weight: 700;\n}\n.index-section h2 { margin: 14px 0 10px; }\n.place-list { border-block-start: 1px solid var(--line); }\n.place-list button {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  width: 100%;\n  min-height: 44px;\n  padding: 7px 10px;\n  border: 0;\n  border-bottom: 1px solid var(--line);\n  background: transparent;\n  color: var(--ink);\n  text-align: start;\n  font-size: .9375rem;\n}\n.place-list button:hover:enabled { background: var(--soft); }\n.place-list button[aria-pressed=\"true\"] {\n  color: var(--focus);\n  background: var(--state);\n  font-weight: 700;\n}\n.place-list button[aria-pressed=\"true\"]::after {\n  width: 7px;\n  height: 7px;\n  flex: none;\n  background: var(--focus);\n  content: \"\";\n}\n.place-list button:focus-visible { outline-offset: -3px; }"
+    },
+    {
+      "name": "Exercise worksheet",
+      "kind": "card",
+      "refersTo": "worksheet",
+      "description": "Keep the situation, prompt, and lesson together on one sheet.",
+      "html": "<section class=\"exercise\" aria-labelledby=\"prompt\"><div class=\"exercise-meta\"><span class=\"level\">A1</span><span>Café</span></div><div class=\"exercise-body\"><p class=\"context\">You’re ordering lunch at a sandwich shop. Speak to the cashier.</p><h2 id=\"prompt\">A tuna sandwich, please.</h2></div><footer class=\"lesson-reference\"><p class=\"goal\">Order food or drinks at a counter.</p><a class=\"lesson\" href=\"#lesson\">Irodori Starter · Lesson 6</a></footer></section>",
+      "css": ":host {  --desk: #f5f5f3;\n  --sheet: #fdfdfc;\n  --annotation: #f1f1ee;\n  --ink: #232321;\n  --muted: #585855;\n  --line: #d3d3ce;\n  --field-line: #84847c;\n  --soft: #e7e7e2;\n  --gold: #fac337;\n  --gold-hover: #f0b62c;\n  --gold-edge: #88641e;\n  --marker: #fce9a9;\n  --focus: #19665d;\n  --state: #e2efeb;\n  --error: #a13326;\n  --dialog-backdrop: #23232199;\n  --font: \"Avenir Next\", \"Segoe UI\", system-ui, sans-serif;\n  --font-display: \"Barlow Semi Condensed\", var(--font);\n  --font-ja: \"Hiragino Sans\", \"Yu Gothic\", Meiryo, system-ui, sans-serif;\n  --gutter: clamp(16px, 5vw, 72px);\n  --inset: clamp(20px, 4vw, 52px); font-family: var(--font); color: var(--ink); line-height: 1.55; } *, *::before, *::after { box-sizing: border-box; } h2, h3, p { margin: 0; } button, textarea { font: inherit; } button { cursor: pointer; } :focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }\n.exercise {\n  background: var(--sheet);\n  border: 1px solid var(--line);\n}\n.exercise-meta {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px 12px;\n  min-height: 48px;\n  padding: 6px var(--inset);\n  border-bottom: 1px solid var(--line);\n  background: var(--annotation);\n  color: var(--ink);\n  font-size: .875rem;\n  font-weight: 650;\n}\n.level, .review-tag, .verdict {\n  display: inline-block;\n  padding: 2px 8px;\n  background: var(--soft);\n  color: var(--ink);\n}\n.exercise-body {\n  padding: 30px var(--inset) 0;\n  overflow-wrap: anywhere;\n}\n.context { max-width: 66ch; color: var(--muted); }\n#prompt {\n  margin-block-start: 12px;\n  max-width: 28ch;\n  font-family: var(--font-display);\n  font-size: 2.625rem;\n  font-weight: 600;\n  letter-spacing: -.015em;\n  text-wrap: pretty;\n}\n.lesson-reference {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: 5px 18px;\n  border-top: 1px solid var(--line);\n  padding: 14px var(--inset);\n  background: var(--annotation);\n  font-size: .875rem;\n}\n.goal { color: var(--muted); }\n.lesson { font-weight: 650; }\na { color: var(--ink); text-underline-offset: .22em; }\nh1, h2, h3 { line-height: 1.18; }\n@font-face {\n  font-family: \"Barlow Semi Condensed\";\n  src: url(\"/barlow-semi-condensed-600.woff2\") format(\"woff2\");\n  font-style: normal;\n  font-weight: 600;\n  font-display: swap;\n  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;\n}\n.exercise-body { padding-block-end: 30px; }"
+    },
+    {
+      "name": "Assessment sheet",
+      "kind": "custom",
+      "refersTo": "assessment",
+      "description": "Present the verdict, grammar note, and Japanese reference in the sheet.",
+      "html": "<section class=\"feedback\" aria-labelledby=\"feedback-title\"><div class=\"feedback-head\"><h2 id=\"feedback-title\">Your feedback</h2><span class=\"verdict\" data-verdict=\"revise\">Revise</span><p>Add the polite request ending.</p></div><div class=\"note\"><h3>A polite request</h3><p class=\"jp\" lang=\"ja\">ツナサンドをください。</p></div><div class=\"reference\"><h3>Reference translation</h3><p class=\"jp\" lang=\"ja\">ツナサンドをください。</p></div></section>",
+      "css": ":host {  --desk: #f5f5f3;\n  --sheet: #fdfdfc;\n  --annotation: #f1f1ee;\n  --ink: #232321;\n  --muted: #585855;\n  --line: #d3d3ce;\n  --field-line: #84847c;\n  --soft: #e7e7e2;\n  --gold: #fac337;\n  --gold-hover: #f0b62c;\n  --gold-edge: #88641e;\n  --marker: #fce9a9;\n  --focus: #19665d;\n  --state: #e2efeb;\n  --error: #a13326;\n  --dialog-backdrop: #23232199;\n  --font: \"Avenir Next\", \"Segoe UI\", system-ui, sans-serif;\n  --font-display: \"Barlow Semi Condensed\", var(--font);\n  --font-ja: \"Hiragino Sans\", \"Yu Gothic\", Meiryo, system-ui, sans-serif;\n  --gutter: clamp(16px, 5vw, 72px);\n  --inset: clamp(20px, 4vw, 52px); font-family: var(--font); color: var(--ink); line-height: 1.55; } *, *::before, *::after { box-sizing: border-box; } h2, h3, p { margin: 0; } button, textarea { font: inherit; } button { cursor: pointer; } :focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }\n.feedback {\n  padding: 24px var(--inset) 28px;\n  border-top: 1px solid var(--line);\n  background: var(--annotation);\n  overflow-wrap: anywhere;\n}\n.feedback h2 { font-size: 1.375rem; }\n.feedback h3 { font-size: 1rem; }\n.feedback p { max-width: 68ch; margin-block-start: 6px; }\n.level, .review-tag, .verdict {\n  display: inline-block;\n  padding: 2px 8px;\n  background: var(--soft);\n  color: var(--ink);\n}\n.verdict { margin-block: 8px 2px; font-size: .875rem; font-weight: 700; }\n.verdict[data-verdict=\"revise\"] { background: var(--marker); }\n.verdict[data-verdict=\"correct\"] { background: var(--state); color: var(--focus); }\n.note, .reference {\n  margin-block-start: 16px;\n  padding-block-start: 14px;\n  border-top: 1px solid var(--line);\n}\n.jp { font: 600 1.125rem/1.65 var(--font-ja); }\nh1, h2, h3 { line-height: 1.18; }\n@media (prefers-reduced-motion: no-preference) {\n  .feedback { animation: assessment-in 220ms ease-out; }\n  @keyframes assessment-in {\n    from { background-color: var(--soft); }\n    to { background-color: var(--annotation); }\n  }\n}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Paper-and-ink exercise sheet",
+    "overview": "Neutral paper and charcoal ink give the prompt and the learner’s Japanese the most space. Gold marks the primary action. Teal signals focus, the selected situation, and correct feedback. The color direction draws on Impeccable’s neutral paper, gold, and patina roles. [Impeccable](https://impeccable.style/)\n\nThe English prompt has the largest type. The ruled Japanese editor anchors the writing task, and assessment reads like an annotation on the same sheet. The situation index and learning path use the rhythm of printed rows.\n\n**Key Characteristics:**\n\n- Near-white paper, charcoal text, gold actions, and teal feedback.\n- Condensed English prompts and a ruled area for Japanese writing.\n- Square controls and thin lines that organize the work.",
+    "keyCharacteristics": [
+      "Near-white paper, charcoal text, gold actions, and teal feedback.",
+      "Condensed English prompts and a ruled area for Japanese writing.",
+      "Square controls and thin lines that organize the work."
+    ],
+    "rules": [
+      {
+        "name": "The Marker Rule",
+        "body": "Give saturated gold to the current primary action. Use pale gold on labels for review and revision.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paper Rule",
+        "body": "Use the desk, sheet, and annotation fills with one-pixel rules to distinguish surfaces. A translucent ink backdrop separates a native dialog from the worksheet.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do give the prompt and ruled editor the strongest visual hierarchy in Practice.",
+      "Do keep the assessment, communication goal, and Irodori reference on the exercise sheet.",
+      "Do put the complete writing flow before practice settings on narrow screens.",
+      "Do pair color changes with text, an outline, or a visible state marker."
+    ],
+    "donts": []
+  }
+}
