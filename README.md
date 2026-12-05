@@ -4,6 +4,12 @@ Translate short English prompts into Japanese. Choose A1 or A2 and pick a situat
 
 Practice shuffles prepared prompts across grammar patterns. Prompts you see or skip count toward the current rotation on this device. Due reviews can come up between regular exercises and use the least recently shown prompts for the pattern. Use **Generate a variation** for an extra GPT exercise tied to the current objective.
 
+Opening Practice again starts a fresh question when your previous answer is blank or already checked. An unfinished translation reopens with its question.
+
+In **Free practice**, write your own Japanese sentence to get a verdict, a brief English explanation, and a natural Japanese version. Your draft and its latest feedback are saved in the browser.
+
+**Business dialogues** adds 90 English–Japanese practice pairs from the Business Scene Dialogue corpus, © 2020 The University of Tokyo. This noncommercial selection preserves the paired sentences and shortens scenario titles for display. It draws from the published development and evaluation splits and retains the source split, scenario ID, and turn number for each pair. These dialogues have no assigned CEFR level or curriculum mastery credit. [Pinned BSD source](https://github.com/tsuruoka-lab/BSD/tree/050fd4241da458377c1ce26b2c31b0af0a20e444) · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) · [Rikters et al. (2019), Designing the Business Conversation Corpus](https://aclanthology.org/D19-5204/)
+
 Three correct first submissions in different situations master a pattern. Valid alternative grammar earns acceptance and leaves the pattern available for further practice. Reviews start the next day. Drafts, progress, and recent attempts are stored in the browser on the current device.
 
 ## Local development
@@ -18,11 +24,32 @@ The prepared exercises and interface can be explored without a key. The feedback
 
 ## Deploy privately to Cloudflare Workers
 
-The Worker uses the production `workers.dev` URL. Cloudflare Access verifies each visitor, and the Worker checks the verified email against the invite list. Local development uses a separate loopback entry point.
+### Register a subdomain and deploy
 
-1. Run `npx wrangler login` and `npx wrangler deploy` from this directory. Wrangler builds the app automatically. For an existing deployment, the previous `HIBI_ALLOWED_EMAIL` secret continues to work until you set the new list.
-2. Run `npx wrangler secret put HIBI_ALLOWED_EMAILS` and enter the approved addresses as one comma-separated line, including your own. If the Worker is new, also set `OPENAI_API_KEY` with `npx wrangler secret put OPENAI_API_KEY`. Enter both values at the command prompts. [Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/)
-3. In **Workers & Pages → hibi-japanese-practice → Access**, protect **All traffic**. In the existing or resulting Zero Trust application, configure an **Allow** policy using **Include → Emails** with the same exact addresses. Keep **One-time PIN** available during the transition. [Worker Access setup](https://developers.cloudflare.com/workers/configuration/cloudflare-access/#protect-one-worker) · [One-time PIN setup](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/one-time-pin/)
+Run these commands from the Hibi project directory.
+
+```sh
+npx wrangler login
+npx wrangler deploy
+```
+
+If Wrangler asks you to register a `workers.dev` subdomain, accept and choose a name for your Cloudflare account. Hibi's configuration enables `workers.dev`, so its address will be `https://hibi-japanese-practice.<your-subdomain>.workers.dev`. Use the URL printed by Wrangler. Cloudflare Access controls who can open the app at that address. [Cloudflare workers.dev domains](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/)
+
+### Set the invite list
+
+`HIBI_ALLOWED_EMAILS` is a production Worker secret containing the exact email addresses allowed to sign in to Hibi. Include the Gmail address you will use to sign in. One address works, and multiple addresses go on one line separated by commas, for example `you@example.com,friend@example.com`. The singular `HIBI_ALLOWED_EMAIL` is the old single-address setting. The Worker uses it as a fallback if the plural setting is absent.
+
+After the Worker exists, run the following command and paste the addresses at Wrangler's prompt.
+
+```sh
+npx wrangler secret put HIBI_ALLOWED_EMAILS
+```
+
+You can enter the same secret in the dashboard under **Workers & Pages → hibi-japanese-practice → Settings → Variables and Secrets → Add → Secret**. Enter `HIBI_ALLOWED_EMAILS` as the name, paste the addresses as the value, and select **Deploy**. Set `OPENAI_API_KEY` as a second Worker secret for GPT feedback. The project's local `.env` is for the local dev server. [Cloudflare Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/)
+
+### Protect the app with Cloudflare Access
+
+In **Workers & Pages → hibi-japanese-practice → Access**, protect **All traffic**. In the existing or resulting Zero Trust application, configure an **Allow** policy using **Include → Emails** with the same exact addresses you entered in the Worker secret. Keep **One-time PIN** available while you test Google sign-in. [Worker Access setup](https://developers.cloudflare.com/workers/configuration/cloudflare-access/#protect-one-worker) · [One-time PIN setup](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/one-time-pin/)
 
 ### Enable Sign in with Google
 

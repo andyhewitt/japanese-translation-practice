@@ -8,10 +8,13 @@ const env = { HIBI_ALLOWED_EMAIL: owner, OPENAI_API_KEY: 'test-key' };
 const signedIn = (email) => ({ access: { getIdentity: async () => ({ email }) } });
 
 function tutorRequest(route) {
+  const data = route === 'free-feedback'
+    ? { sentence: '昨日、駅に行きました。' }
+    : { scene: 'ordering-1', answer: 'アイスコーヒーをください。' };
   return new Request(base + '/api/' + route, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ scene: 'ordering-1', answer: 'アイスコーヒーをください。' }),
+    body: JSON.stringify(data),
   });
 }
 
@@ -21,11 +24,11 @@ test('the deployed Worker fails closed when the allowed email is missing', async
   assert.equal(response.headers.get('cache-control'), 'no-store');
 });
 
-test('an unsigned request cannot load the app or invoke either tutor endpoint', async (t) => {
+test('an unsigned request cannot load the app or invoke any tutor endpoint', async (t) => {
   const fetch = t.mock.method(globalThis, 'fetch', () => assert.fail('Unexpected OpenAI request'));
   const page = await worker.fetch(new Request(base), env, {});
   assert.equal(page.status, 401);
-  for (const route of ['feedback', 'variation']) {
+  for (const route of ['feedback', 'variation', 'free-feedback']) {
     const response = await worker.fetch(tutorRequest(route), env, {});
     assert.equal(response.status, 401);
     assert.equal((await response.json()).code, 'sign_in_required');
@@ -84,7 +87,7 @@ test('the invite list admits only exact emails and takes precedence over the leg
   for (const email of ['previous-owner@example.com', 'other@example.net', guest + '.invalid', undefined]) {
     const context = signedIn(email);
     assert.equal((await worker.fetch(new Request(base), inviteEnv, context)).status, 403);
-    for (const route of ['feedback', 'variation']) {
+    for (const route of ['feedback', 'variation', 'free-feedback']) {
       assert.equal((await worker.fetch(tutorRequest(route), inviteEnv, context)).status, 403);
     }
   }

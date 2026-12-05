@@ -1,12 +1,16 @@
-import { curriculum, findScene, places } from './curriculum.js';
-import { applyFeedback, chooseExercise, mastered, masteryTarget, newProfile, recordExercise } from './progress.js';
+import { curriculum, findScene, places, preparedPromptKeys, promptKey } from './curriculum.js';
+import { applyFeedback, chooseExercise, mastered, masteryTarget, newProfile, recordExercise, shouldResumeExercise } from './progress.js';
 
 const element = (id) => document.getElementById(id);
 const storageKey = 'hibi-practice-v1';
 const verdictLabels = { correct: 'Correct', alternative: 'Natural alternative', revise: 'Needs revision' };
+const freeVerdictLabels = { natural: 'Sounds natural', revise: 'Needs revision', not_japanese: 'Japanese needed' };
+const views = ['practice', 'free-practice', 'progress'];
 let canSave = true;
 let profile = loadProfile();
 let busy = false;
+let freeBusy = false;
+let offeredStart = false;
 let installPrompt;
 let message = '';
 let isError = false;
@@ -45,9 +49,12 @@ function createExercise() {
   save();
 }
 
-function notify(text = '', error = false, signIn = false) {
+function notify(text = '', error = false, signIn = false, inFeedback = false) {
   message = text;
   isError = error;
+  const status = element('exercise-status');
+  const destination = element(inFeedback ? 'feedback-status' : 'answer-status');
+  if (status.parentElement !== destination) destination.append(status);
   element('sign-in').hidden = !signIn;
   renderStatus();
 }
@@ -67,17 +74,22 @@ function text(id, value) {
 function render() {
   const exercise = profile.exercise;
   const { scene, pattern } = findScene(exercise.scene);
-  text('exercise-level', pattern.level);
+  const hasPattern = Boolean(pattern.target);
+  text('exercise-level', pattern.level ?? scene.category);
   text('exercise-place', places[scene.place]);
   element('exercise-review').hidden = !exercise.review;
   text('context', exercise.context);
   text('prompt', exercise.prompt);
-  text('goal', pattern.canDo);
+  element('pattern-name').parentElement.hidden = !hasPattern;
+  text('pattern-name', hasPattern ? pattern.title : '');
+  text('pattern-expression', pattern.target ?? '');
+  text('goal', pattern.canDo ?? '© 2020 The University of Tokyo');
   const lesson = element('lesson');
   const book = pattern.level === 'A1' ? 'Starter' : 'Elementary 1';
   lesson.href = pattern.source;
-  lesson.textContent = 'Irodori ' + book + ' · Lesson ' + pattern.lesson;
-  lesson.title = pattern.canDo;
+  lesson.textContent = hasPattern ? 'Irodori ' + book + ' · Lesson ' + pattern.lesson : 'Business Scene Dialogue';
+  lesson.title = pattern.canDo ?? 'Source and citation for this dialogue';
+  element('business-license').hidden = hasPattern;
   element('answer').value = profile.draft;
   element('answer').readOnly = busy;
   text('count', profile.draft.length + ' / 500');
@@ -86,6 +98,8 @@ function render() {
   element('submit').disabled = busy;
   element('next').disabled = busy;
   element('variation').disabled = busy;
+  element('variation').hidden = !hasPattern;
+  element('follow-up').disabled = busy;
   element('change-level').disabled = busy;
 
   for (const button of element('places').children) {
@@ -99,18 +113,20 @@ function render() {
   element('mastery').max = enrolled.length;
   element('mastery').value = total;
   const credits = profile.credit[pattern.id]?.scenes.length ?? 0;
+  element('path-detail').hidden = !hasPattern;
   text('path-detail', 'Current pattern · ' + Math.min(credits, masteryTarget) + ' of ' + masteryTarget + ' situations');
-  renderFeedback();
+  renderFeedback(hasPattern);
   renderStatus();
 }
 
-function renderFeedback() {
+function renderFeedback(hasPattern) {
   const { feedback, event } = profile.exercise;
   const panel = element('feedback');
   const next = element('next');
-  const nextContainer = feedback ? panel : element('answer-actions');
+  const nextContainer = element(feedback ? 'feedback-actions' : 'answer-actions');
   if (next.parentElement !== nextContainer) nextContainer.append(next);
   panel.hidden = !feedback;
+  element('follow-up').hidden = !hasPattern || (feedback?.verdict !== 'revise' && feedback?.verdict !== 'alternative');
   updateActionPriority();
   if (!feedback) return;
   text('verdict', verdictLabels[feedback.verdict]);
@@ -213,28 +229,28 @@ function getError(error) {
   return error instanceof TypeError ? 'Connection lost. Please reconnect and retry.' : error.message;
 }
 
-function promptKey(prompt) {
-  return prompt.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
-}
-
-const preparedPromptKeys = new Set(curriculum.flatMap(({ scenes }) => scenes.map(({ prompt }) => promptKey(prompt))));
-
-async function showVariation() {
+async function showVariation(followUp = false) {
   const exercise = profile.exercise;
   if (!navigator.onLine) {
-    notify('You’re offline. Reconnect to generate a variation, or skip to a prepared exercise.', true);
+    notify('You’re offline. Reconnect to generate a question, or continue with a prepared exercise.', true, false, followUp);
     return;
   }
   busy = true;
-  notify('Preparing a new exercise…');
+  notify(followUp ? 'Preparing a follow-up for this pattern…' : 'Preparing a new exercise…', false, false, followUp);
   render();
+  let generated = false;
   try {
     const recent = [...profile.recentVariations, ...profile.history.map(({ prompt }) => prompt)];
     const avoid = [...new Set(recent)].filter((prompt) => !preparedPromptKeys.has(promptKey(prompt))).slice(0, 8);
-    const variation = await post('variation', { scene: exercise.scene, previous: exercise.prompt, avoid });
+    const practice = followUp ? {
+      context: exercise.context,
+      correction: exercise.feedback.correction.slice(0, 500),
+      grammar: exercise.feedback.grammar.slice(0, 500),
+    } : undefined;
+    const variation = await post('variation', { scene: exercise.scene, previous: exercise.prompt, avoid, practice });
     const key = promptKey(variation.prompt);
     if (!key || preparedPromptKeys.has(key) || [exercise.prompt, ...recent].some((prompt) => promptKey(prompt) === key)) {
-      notify('That variation repeated a question. Try generating again or skip to a prepared exercise.', true);
+      notify('That question was a repeat. Try generating again or continue with a prepared exercise.', true, false, followUp);
       return;
     }
     profile.exercise = { ...exercise, ...variation, variation, attempts: 0, feedback: null, checkedAnswer: null, event: '' };
@@ -243,17 +259,21 @@ async function showVariation() {
     profile.draft = '';
     save();
     notify();
+    generated = true;
   } catch (error) {
-    notify(getError(error), true, error.code === 'sign_in_required');
+    notify(getError(error), true, error.code === 'sign_in_required', followUp);
   } finally {
     busy = false;
     render();
+    if (!element('practice').hidden) {
+      if (generated) element('prompt').focus();
+      else if (followUp) element('follow-up').focus({ preventScroll: true });
+    }
   }
 }
 
 function mayLeaveDraft() {
-  return !profile.draft.trim() || profile.exercise.checkedAnswer === profile.draft.trim() ||
-    window.confirm('Switch exercise and discard this draft?');
+  return !shouldResumeExercise(profile) || window.confirm('Switch exercise and discard this draft?');
 }
 
 function nextExercise() {
@@ -264,13 +284,53 @@ function nextExercise() {
 }
 
 function openView(name) {
-  const isPractice = name === 'practice';
-  element('practice').hidden = !isPractice;
-  element('progress').hidden = isPractice;
-  element('practice-tab').removeAttribute('aria-current');
-  element('progress-tab').removeAttribute('aria-current');
-  element(name + '-tab').setAttribute('aria-current', 'page');
-  if (!isPractice) renderProgress();
+  for (const view of views) {
+    element(view).hidden = view !== name;
+    const tab = element(view + '-tab');
+    if (view === name) tab.setAttribute('aria-current', 'page');
+    else tab.removeAttribute('aria-current');
+  }
+  const url = new URL(window.location.href);
+  if (name === 'free-practice') url.searchParams.set('view', 'free');
+  else if (url.searchParams.get('view') === 'free') url.searchParams.delete('view');
+  if (url.searchParams.get('resume') === 'practice') url.searchParams.delete('resume');
+  if (url.href !== window.location.href) window.history.replaceState(null, '', url);
+  if (name === 'practice') {
+    if (!profile.exercise) createExercise();
+    render();
+    if (!profile.start && !offeredStart) {
+      offeredStart = true;
+      element('level-dialog').showModal();
+    }
+  } else if (name === 'free-practice') {
+    renderFreePractice();
+  } else {
+    renderProgress();
+  }
+}
+
+function setFreeStatus(message = '', error = false, signIn = false) {
+  const status = element('free-status');
+  status.textContent = message || (!navigator.onLine ? 'You’re offline. Reconnect to check your sentence.' :
+    !canSave ? 'Device storage is unavailable. Your draft may be lost when you close this page.' : '');
+  status.dataset.error = String(error);
+  element('free-sign-in').hidden = !signIn;
+}
+
+function renderFreePractice() {
+  const { draft, checkedSentence, feedback } = profile.freePractice;
+  const result = draft.trim() === checkedSentence ? feedback : null;
+  text('free-count', draft.length + ' / 500');
+  element('free-submit').disabled = freeBusy;
+  element('free-answer').readOnly = freeBusy;
+  text('free-submit', freeBusy ? 'Checking sentence…' : 'Check sentence');
+  element('free-feedback').hidden = !result;
+  if (!result) return;
+  text('free-verdict', freeVerdictLabels[result.verdict]);
+  element('free-verdict').dataset.verdict = result.verdict === 'natural' ? 'correct' : 'revise';
+  text('free-explanation', result.explanation);
+  element('free-reference').hidden = !result.naturalJapanese;
+  text('free-natural', result.naturalJapanese);
 }
 
 for (const [place, label] of [['', 'Any situation'], ...Object.entries(places)]) {
@@ -337,8 +397,53 @@ element('next').addEventListener('click', () => {
 element('variation').addEventListener('click', () => {
   if (!busy && mayLeaveDraft()) void showVariation();
 });
-element('practice-tab').addEventListener('click', () => openView('practice'));
-element('progress-tab').addEventListener('click', () => openView('progress'));
+element('follow-up').addEventListener('click', () => {
+  const verdict = profile.exercise.feedback?.verdict;
+  if (!busy && (verdict === 'revise' || verdict === 'alternative') && mayLeaveDraft()) void showVariation(true);
+});
+for (const view of views) {
+  element(view + '-tab').addEventListener('click', () => openView(view));
+}
+
+element('free-answer').addEventListener('input', (event) => {
+  profile.freePractice.draft = event.target.value;
+  save();
+  if (element('free-sign-in').hidden) setFreeStatus();
+  renderFreePractice();
+});
+
+element('free-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (freeBusy) return;
+  const sentence = profile.freePractice.draft.trim();
+  if (!sentence) {
+    setFreeStatus('Write a sentence in Japanese first.', true);
+    element('free-answer').focus();
+    return;
+  }
+  if (!navigator.onLine) {
+    setFreeStatus('You’re offline. Reconnect to check your sentence.', true);
+    return;
+  }
+  freeBusy = true;
+  setFreeStatus('Checking your sentence…');
+  renderFreePractice();
+  let reviewed = false;
+  try {
+    const feedback = await post('free-feedback', { sentence });
+    Object.assign(profile.freePractice, { checkedSentence: sentence, feedback });
+    save();
+    setFreeStatus();
+    reviewed = true;
+  } catch (error) {
+    setFreeStatus(getError(error), true, error.code === 'sign_in_required');
+  } finally {
+    freeBusy = false;
+    renderFreePractice();
+    if (reviewed && !element('free-practice').hidden) element('free-feedback-title').focus();
+  }
+});
+
 element('change-level').addEventListener('click', () => element('level-dialog').showModal());
 
 for (const button of element('level-dialog').querySelectorAll('[data-level]')) {
@@ -356,8 +461,12 @@ for (const button of element('level-dialog').querySelectorAll('[data-level]')) {
   });
 }
 
-window.addEventListener('online', () => { if (!busy) notify(); });
-window.addEventListener('offline', () => { if (!busy) notify(); });
+for (const eventName of ['online', 'offline']) {
+  window.addEventListener(eventName, () => {
+    if (!busy) notify();
+    if (!freeBusy && element('free-sign-in').hidden) setFreeStatus();
+  });
+}
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault();
   installPrompt = event;
@@ -376,6 +485,10 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 
-if (!profile.exercise) createExercise();
-render();
-if (!profile.start) element('level-dialog').showModal();
+element('free-answer').value = profile.freePractice.draft;
+setFreeStatus();
+const pageParams = new URLSearchParams(window.location.search);
+const initialView = pageParams.get('view') === 'free' ? 'free-practice' : 'practice';
+if (initialView === 'practice' && profile.exercise && pageParams.get('resume') !== 'practice' &&
+    !shouldResumeExercise(profile)) createExercise();
+openView(initialView);

@@ -21,6 +21,7 @@
       </a>
       <nav aria-label="Main navigation">
         <button class="nav-link" id="practice-tab" type="button" aria-current="page">Practice</button>
+        <button class="nav-link" id="free-practice-tab" type="button">Free practice</button>
         <button class="nav-link" id="progress-tab" type="button">Progress</button>
       </nav>
       <button class="top-action" id="install" type="button">Install app</button>
@@ -44,6 +45,11 @@
             <div class="exercise-body">
               <p id="context" class="context"></p>
               <h2 id="prompt" tabindex="-1"></h2>
+              <p class="pattern-hint">
+                <strong>Pattern to practice</strong>
+                <span id="pattern-name"></span>
+                <span id="pattern-expression" lang="ja"></span>
+              </p>
             </div>
             <form id="answer-form">
               <div class="label-row">
@@ -55,8 +61,12 @@
                 <button class="primary" id="submit" type="submit">Check translation</button>
                 <button class="quiet" id="next" type="button">Skip exercise</button>
               </div>
-              <p id="connection" class="status" role="status"></p>
-              <a id="sign-in" class="sign-in" href="/" hidden>Sign in again</a>
+              <div id="answer-status">
+                <div id="exercise-status">
+                  <p id="connection" class="status" role="status"></p>
+                  <a id="sign-in" class="sign-in" href="/?resume=practice" hidden>Sign in again</a>
+                </div>
+              </div>
             </form>
             <section class="feedback" id="feedback" aria-labelledby="feedback-title" hidden>
               <div class="feedback-head">
@@ -77,10 +87,17 @@
                 <p class="muted" id="readings" lang="ja"></p>
               </div>
               <p id="credit-event" class="accent"></p>
+              <div class="actions feedback-actions" id="feedback-actions">
+                <button class="quiet" id="follow-up" type="button" hidden>Generate a follow-up</button>
+              </div>
+              <div id="feedback-status"></div>
             </section>
             <footer class="lesson-reference">
               <p id="goal" class="goal"></p>
-              <a class="lesson" id="lesson" target="_blank" rel="noopener noreferrer"></a>
+              <div>
+                <a class="lesson" id="lesson" target="_blank" rel="noopener noreferrer"></a>
+                <a class="lesson" id="business-license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer" hidden>CC BY-NC-SA 4.0</a>
+              </div>
             </footer>
           </section>
         </div>
@@ -101,6 +118,36 @@
             <p id="path-detail"></p>
           </section>
         </aside>
+      </div>
+    </section>
+
+    <section id="free-practice" aria-labelledby="free-title" hidden>
+      <div class="intro">
+        <h1 id="free-title">Free practice</h1>
+        <p>Write your own Japanese sentence and see how it sounds.</p>
+      </div>
+      <div class="exercise">
+        <form id="free-form">
+          <div class="label-row">
+            <label for="free-answer">Your Japanese sentence</label>
+            <span class="character-count" id="free-count"></span>
+          </div>
+          <textarea id="free-answer" rows="3" maxlength="500" lang="ja" spellcheck="false" autocapitalize="off" placeholder="日本語で入力…" aria-describedby="free-status"></textarea>
+          <div class="actions">
+            <button class="primary" id="free-submit" type="submit">Check sentence</button>
+          </div>
+          <p id="free-status" class="status" role="status"></p>
+          <a id="free-sign-in" class="sign-in" href="/?view=free" hidden>Sign in again</a>
+        </form>
+        <section class="feedback" id="free-feedback" aria-labelledby="free-feedback-title" hidden>
+          <h2 id="free-feedback-title" tabindex="-1">Your feedback</h2>
+          <span class="verdict" id="free-verdict"></span>
+          <p id="free-explanation"></p>
+          <div class="reference" id="free-reference">
+            <h3>Natural Japanese</h3>
+            <p class="jp" id="free-natural" lang="ja"></p>
+          </div>
+        </section>
       </div>
     </section>
 

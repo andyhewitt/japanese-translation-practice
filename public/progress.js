@@ -1,4 +1,5 @@
 import { curriculum } from './curriculum.js';
+import { businessDialogues } from './business-dialogues.js';
 
 export const masteryTarget = 3;
 
@@ -6,6 +7,7 @@ export function newProfile() {
   return {
     start: null, place: '', credit: {}, history: [], exercise: null, draft: '', lastReview: false,
     seen: {}, rotationStarts: {}, recentVariations: [],
+    freePractice: { draft: '', checkedSentence: null, feedback: null },
   };
 }
 
@@ -22,7 +24,40 @@ function withoutCurrent(entries, profile) {
   return others.length ? others : entries;
 }
 
+export function shouldResumeExercise(profile) {
+  const draft = profile.draft.trim();
+  return Boolean(draft && draft !== profile.exercise?.checkedAnswer);
+}
+
+function chooseFromRotation(profile, pool, key, random) {
+  let start = profile.rotationStarts[key] ?? 0;
+  let remaining = pool.filter(({ scene }) => sceneLastSeen(profile, scene) <= start);
+  if (!remaining.length) {
+    start = Math.max(...pool.map(({ scene }) => sceneLastSeen(profile, scene)));
+    remaining = pool;
+  }
+  remaining = withoutCurrent(remaining, profile);
+
+  const family = ({ pattern, scene }) => scene.category ?? pattern.id;
+  const latest = pool.filter(({ scene }) => sceneLastSeen(profile, scene) > 0)
+    .sort((a, b) => sceneLastSeen(profile, b.scene) - sceneLastSeen(profile, a.scene)).slice(0, 3);
+  const usedFamilies = new Set(latest.map(family));
+  const varied = remaining.filter((entry) => !usedFamilies.has(family(entry)));
+  const notLast = remaining.filter((entry) => !latest.length || family(entry) !== family(latest[0]));
+  const diverse = varied.length ? varied : notLast.length ? notLast : remaining;
+  const forCredit = diverse.filter(({ pattern, scene }) =>
+    pattern.target && !mastered(profile, pattern) && !profile.credit[pattern.id]?.scenes.includes(scene.id));
+  const preferred = forCredit.length ? forCredit : diverse;
+  const otherPlaces = preferred.filter(({ scene }) => scene.place !== latest[0]?.scene.place);
+  const choices = otherPlaces.length ? otherPlaces : preferred;
+  return { ...choices[Math.floor(random() * choices.length)], review: false, rotation: { key, start } };
+}
+
 export function chooseExercise(profile, now = Date.now(), random = Math.random) {
+  if (profile.place === businessDialogues.id) {
+    return chooseFromRotation(profile, businessDialogues.scenes.map((scene) => ({ pattern: businessDialogues, scene })),
+      businessDialogues.id, random);
+  }
   const inPlace = (scene) => !profile.place || scene.place === profile.place;
   const available = curriculum.filter(({ scenes }) => scenes.some(inPlace));
   const starter = available.filter(({ level }) => level === 'A1');
@@ -48,21 +83,7 @@ export function chooseExercise(profile, now = Date.now(), random = Math.random) 
     }
   }
 
-  const pool = entries(active);
-  const key = active[0].level + ':' + profile.place;
-  let start = profile.rotationStarts[key] ?? 0;
-  let remaining = pool.filter(({ scene }) => !profile.seen[scene.id] || sceneLastSeen(profile, scene) <= start);
-  if (!remaining.length) {
-    start = Math.max(...pool.map(({ scene }) => sceneLastSeen(profile, scene)));
-    remaining = pool;
-  }
-  remaining = withoutCurrent(remaining, profile);
-  const lastPattern = pool.find(({ scene }) => scene.id === profile.exercise?.scene)?.pattern.id;
-  const different = remaining.filter(({ pattern }) => pattern.id !== lastPattern);
-  if (different.length) remaining = different;
-  const forCredit = remaining.filter(({ pattern, scene }) =>
-    !mastered(profile, pattern) && !profile.credit[pattern.id]?.scenes.includes(scene.id));
-  return { ...pick(forCredit.length ? forCredit : remaining), review: false, rotation: { key, start } };
+  return chooseFromRotation(profile, entries(active), active[0].level + ':' + profile.place, random);
 }
 
 export function recordExercise(profile, selection, now = Date.now()) {
@@ -85,19 +106,19 @@ export function applyFeedback(profile, exercise, scene, pattern, answer, feedbac
   const usedPattern = feedback.verdict === 'correct';
   const progress = profile.credit[pattern.id] ?? { scenes: [], reviews: 0, due: null };
   let event = '';
-  if (first && usedPattern && !mastered(profile, pattern) && !progress.scenes.includes(scene.id)) {
+  if (pattern.target && first && usedPattern && !mastered(profile, pattern) && !progress.scenes.includes(scene.id)) {
     progress.scenes.push(scene.id);
     event = 'credit';
     if (progress.scenes.length === masteryTarget) {
       progress.due = nextReview(now, 1);
       event = 'mastered';
     }
-  } else if (exercise.review && usedPattern) {
+  } else if (pattern.target && exercise.review && usedPattern) {
     progress.reviews = first ? progress.reviews + 1 : 0;
     progress.due = nextReview(now, [1, 3, 7, 14, 30][Math.min(progress.reviews, 4)]);
     event = 'reviewed';
   }
-  profile.credit[pattern.id] = progress;
+  if (pattern.target) profile.credit[pattern.id] = progress;
   profile.lastReview = exercise.review;
   profile.history.unshift({ scene: scene.id, pattern: pattern.id, time: now, prompt: exercise.prompt, answer, feedback });
   profile.history = profile.history.slice(0, 50);

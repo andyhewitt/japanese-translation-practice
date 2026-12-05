@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { curriculum, places } from '../public/curriculum.js';
-import { applyFeedback, chooseExercise, mastered, newProfile, recordExercise } from '../public/progress.js';
+import { curriculum, findScene, places } from '../public/curriculum.js';
+import { applyFeedback, chooseExercise, mastered, newProfile, recordExercise, shouldResumeExercise } from '../public/progress.js';
+import { businessDialogues } from '../public/business-dialogues.js';
 import { api } from '../server/tutor.js';
 
 const good = {
@@ -112,6 +113,41 @@ test('due reviews draw a fresh scene and skipping one yields a regular prompt', 
   assert.equal(chooseExercise(profile, now, () => 0).review, false);
 });
 
+test('business dialogues rotate across categories, without repeating or assigning mastery credit', () => {
+  const profile = { ...newProfile(), start: 'A1', place: 'business' };
+  const now = Date.UTC(2026, 11, 5);
+  const seen = new Set();
+  const categories = new Set();
+  for (let i = 0; i < businessDialogues.scenes.length; i++) {
+    const selection = chooseExercise(profile, now, () => 0.2);
+    const { scene, pattern } = selection;
+    assert(!seen.has(scene.id));
+    assert.deepEqual(findScene(scene.id), { scene, pattern });
+    assert.equal(selection.review, false);
+    if (i < 4) assert(!categories.has(scene.category));
+    seen.add(scene.id);
+    categories.add(scene.category);
+    recordExercise(profile, selection, now);
+  }
+  const selected = findScene(profile.exercise.scene);
+  assert.equal(applyFeedback(profile, profile.exercise, selected.scene, selected.pattern, '練習です。', good, now), '');
+  assert.deepEqual(profile.credit, {});
+  assert.equal(profile.history[0].pattern, businessDialogues.id);
+  assert.notEqual(chooseExercise(profile, now, () => 0.2).scene.id, profile.exercise.scene);
+});
+
+test('an unfinished answer resumes but a blank or already checked answer can advance', () => {
+  const profile = newProfile();
+  recordExercise(profile, chooseExercise(profile, Date.now(), () => 0));
+  assert.equal(shouldResumeExercise(profile), false);
+  profile.draft = '練習中です。';
+  assert.equal(shouldResumeExercise(profile), true);
+  profile.exercise.checkedAnswer = profile.draft;
+  assert.equal(shouldResumeExercise(profile), false);
+  profile.draft = '修正中です。';
+  assert.equal(shouldResumeExercise(profile), true);
+});
+
 test('prepared questions are unique and every topic is masterable in each of its situations', () => {
   const ids = new Set();
   const prompts = new Set();
@@ -143,6 +179,38 @@ function modelResponse(data) {
   ] });
 }
 
+test('free practice reviews a Japanese sentence without a curriculum exercise', async () => {
+  const result = {
+    verdict: 'revise',
+    explanation: 'Use に to mark the destination of 行きました.',
+    naturalJapanese: '昨日、駅に行きました。',
+  };
+  const response = await api(request('free-feedback', { sentence: '  昨日、駅を行きました。  ' }),
+    { OPENAI_API_KEY: 'test-key' }, async (_url, options) => {
+      const body = JSON.parse(options.body);
+      assert.equal(body.text.format.name, 'free_practice_feedback');
+      assert.deepEqual(JSON.parse(body.input[1].content), { sentence: '昨日、駅を行きました。' });
+      return modelResponse(result);
+    });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), result);
+});
+
+test('free practice validates input and requires a natural Japanese result for a revision', async () => {
+  const env = { OPENAI_API_KEY: 'test-key' };
+  for (const sentence of [' ', 'あ'.repeat(501)]) {
+    const response = await api(request('free-feedback', { sentence }), env, () => assert.fail('Unexpected model call'));
+    assert.equal(response.status, 400);
+  }
+  const response = await api(request('free-feedback', { sentence: '駅を行きました。' }), env,
+    async () => modelResponse({ verdict: 'revise', explanation: 'Use に.', naturalJapanese: '' }));
+  assert.equal(response.status, 502);
+  const noJapanese = await api(request('free-feedback', { sentence: 'I went to the station.' }), env,
+    async () => modelResponse({ verdict: 'not_japanese', explanation: 'Enter the sentence in Japanese.', naturalJapanese: '' }));
+  assert.equal(noJapanese.status, 200);
+  assert.equal((await noJapanese.json()).verdict, 'not_japanese');
+});
+
 test('structured GPT feedback uses the server credential and the selected exercise', async () => {
   const answer = 'あいすこーひーをひとつください';
   const response = await api(request('feedback', { scene: 'ordering-1', answer }),
@@ -156,10 +224,27 @@ test('structured GPT feedback uses the server credential and the selected exerci
       assert.equal(body.text.format.strict, true);
       assert.equal(JSON.parse(body.input[1].content).answer, answer);
       assert.equal(JSON.parse(body.input[1].content).English, curriculum[0].scenes[0].prompt);
+      assert.equal(JSON.parse(body.input[1].content).target, curriculum[0].target);
+      assert.match(body.input[0].content, /name the actual Japanese construction/);
       return modelResponse(good);
     });
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), good);
+});
+
+test('BSD answers use the matching reference without requiring curriculum grammar', async () => {
+  const scene = businessDialogues.scenes[0];
+  const response = await api(request('feedback', { scene: scene.id, answer: scene.reference }),
+    { OPENAI_API_KEY: 'test-key' }, async (_url, options) => {
+      const { input } = JSON.parse(options.body);
+      const data = JSON.parse(input[1].content);
+      assert.equal(data.English, scene.prompt);
+      assert.equal(data.reference, scene.reference);
+      assert.equal(data.target, undefined);
+      assert.match(input[0].content, /no required grammar/);
+      return modelResponse({ ...good, reference: scene.reference });
+    });
+  assert.equal(response.status, 200);
 });
 
 test('variation stays tied to the selected curriculum objective', async () => {
@@ -173,8 +258,34 @@ test('variation stays tied to the selected curriculum objective', async () => {
       const body = JSON.parse(options.body);
       assert.equal(body.text.format.name, 'exercise');
       assert.equal(JSON.parse(body.input[1].content).objective, curriculum[0].canDo);
+      assert.equal(JSON.parse(body.input[1].content).practice, undefined);
       return modelResponse(variant);
     });
+  assert.deepEqual(await response.json(), variant);
+});
+
+test('a follow-up uses the corrected expression and context while keeping the exercise pattern', async () => {
+  const practice = {
+    context: 'You’re buying a snack. Speak politely to the cashier.',
+    grammar: 'Use ください after the item you’re requesting.',
+    correction: 'Make a polite request instead of stating what you want.',
+  };
+  const variant = {
+    context: 'You’re choosing a muffin at a bakery. Speak politely to the cashier.',
+    prompt: 'Two blueberry muffins, please.',
+    reference: 'ブルーベリーマフィンを二つください。',
+  };
+  const response = await api(request('variation', { scene: 'ordering-1', practice }),
+    { OPENAI_API_KEY: 'test-key' }, async (_url, options) => {
+      const body = JSON.parse(options.body);
+      const data = JSON.parse(body.input[1].content);
+      assert.deepEqual(data.practice, practice);
+      assert.equal(data.patternName, curriculum[0].title);
+      assert.equal(data.target, curriculum[0].target);
+      assert.match(body.input[0].content, /corrected expression a natural fit/);
+      return modelResponse(variant);
+    });
+  assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), variant);
 });
 
@@ -191,6 +302,27 @@ test('variation requests reject a generated repeat of a recent prompt', async ()
       });
     });
   assert.equal(response.status, 502);
+});
+
+test('variation retries an unusable model reply and returns a fresh question', async () => {
+  const previous = 'A small hot chocolate, please.';
+  const fresh = {
+    context: 'You’re ordering at a café. Speak politely to the barista.',
+    prompt: 'One large herbal tea, please.',
+    reference: '大きいハーブティーを一つください。',
+  };
+  for (const bad of [
+    { ...fresh, prompt: previous },
+    { ...fresh, prompt: previous.toUpperCase().replace('.', '!') },
+    { ...fresh, context: 'Ask politely using ください.' },
+  ]) {
+    const replies = [bad, fresh];
+    const response = await api(request('variation', { scene: 'ordering-1', previous }),
+      { OPENAI_API_KEY: 'test-key' }, async () => modelResponse(replies.shift()));
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), fresh);
+    assert.equal(replies.length, 0);
+  }
 });
 
 test('a missing key and a cross-site submission never reach GPT', async () => {

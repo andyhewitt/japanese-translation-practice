@@ -1,9 +1,12 @@
+import { businessDialogues } from './business-dialogues.js';
+
 export const places = {
   cafe: 'Café',
   shop: 'Supermarket',
   transit: 'Train station',
   clinic: 'Clinic',
   work: 'Workplace',
+  business: 'Business dialogues',
   life: 'Daily life',
 };
 
@@ -134,7 +137,20 @@ export const curriculum = [
   ]),
 ];
 
+export const practiceBank = [...curriculum, businessDialogues];
+
+export function promptKey(prompt) {
+  return prompt.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+}
+
+export const preparedPromptKeys = new Set(
+  practiceBank.flatMap(({ scenes }) => scenes.map(({ prompt }) => promptKey(prompt))),
+);
+
 export function findScene(id) {
-  const pattern = curriculum.find((entry) => entry.scenes.some((scene) => scene.id === id));
-  return pattern ? { pattern, scene: pattern.scenes.find((scene) => scene.id === id) } : null;
+  for (const pattern of practiceBank) {
+    const scene = pattern.scenes.find((entry) => entry.id === id);
+    if (scene) return { pattern, scene };
+  }
+  return null;
 }

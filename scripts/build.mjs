@@ -24,6 +24,8 @@ await mkdir(path('dist/public/'), { recursive: true });
 for (const file of ['index.js', 'tutor.js']) {
   await copyFile(path('server/' + file), path('dist/server/' + file));
 }
-await copyFile(path('public/curriculum.js'), path('dist/public/curriculum.js'));
+for (const file of ['curriculum.js', 'business-dialogues.js']) {
+  await copyFile(path('public/' + file), path('dist/public/' + file));
+}
 await writeFile(path('dist/server/assets.js'), 'export const assets = ' + JSON.stringify(assets) + ';\n');
 console.log('Built Hibi Japanese Worker and PWA assets.');

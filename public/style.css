@@ -41,7 +41,7 @@
 body, h1, h2, h3, p { margin: 0; }
 ::selection { color: var(--ink); background: var(--marker); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
-#prompt:focus, #feedback-title:focus { outline: none; }
+#prompt:focus, #feedback-title:focus, #free-feedback-title:focus { outline: none; }
 a { color: var(--ink); text-underline-offset: .22em; }
 a:hover { text-decoration-thickness: 2px; }
 button, textarea { font: inherit; }
@@ -175,7 +175,18 @@ h1 {
   letter-spacing: -.015em;
   text-wrap: pretty;
 }
-#answer-form { padding: 34px var(--inset) 26px; }
+.pattern-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 10px;
+  margin-block-start: 18px;
+  color: var(--muted);
+  font-size: .875rem;
+}
+#pattern-expression { color: var(--ink); font-family: var(--font-ja); }
+#answer-form, #free-form { padding: 26px var(--inset); }
+#free-practice { max-width: 870px; }
 .label-row {
   display: flex;
   align-items: baseline;
@@ -184,7 +195,7 @@ h1 {
   margin-block-end: 8px;
 }
 label { font-weight: 700; }
-#count {
+#count, .character-count {
   color: var(--muted);
   font-size: .8125rem;
   font-variant-numeric: tabular-nums;
@@ -348,14 +359,11 @@ progress::-moz-progress-bar { background: var(--focus); }
 .jp { font: 600 1.125rem/1.65 var(--font-ja); }
 .muted { color: var(--muted); }
 .accent { color: var(--focus); font-weight: 700; }
-.feedback #next {
-  margin-block-start: 14px;
-}
-.feedback #next.quiet {
+.feedback-actions .quiet {
   border-color: var(--field-line);
   background: var(--sheet);
 }
-.feedback #next.quiet:hover:enabled { background: var(--soft); }
+.feedback-actions .quiet:hover:enabled { background: var(--soft); }
 
 #progress .layout {
   grid-template-columns: repeat(2, minmax(0, 1fr));
