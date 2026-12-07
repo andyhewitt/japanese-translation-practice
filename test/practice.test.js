@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { curriculum, findScene, places } from '../public/curriculum.js';
+import { curriculum, findScene, places, practiceBank, promptKey } from '../public/curriculum.js';
+import { furiganaSpans, grammarFurigana } from '../public/furigana.js';
 import { applyFeedback, chooseExercise, mastered, newProfile, recordExercise, shouldResumeExercise } from '../public/progress.js';
 import { businessDialogues } from '../public/business-dialogues.js';
 import { api } from '../server/tutor.js';
@@ -84,7 +85,9 @@ test('workplace shows A2 office practice and its already-seen prompts stay seen 
     officePatterns.add(selection.pattern.id);
   }
   assert.deepEqual(new Set(Object.keys(profile.seen)), offices);
-  assert.deepEqual(officePatterns, new Set(['lateness', 'permission', 'meeting', 'work-problem']));
+  assert.deepEqual(officePatterns, new Set([
+    'lateness', 'permission', 'meeting', 'work-problem', 'language-help', 'work-estimates',
+  ]));
   profile.place = '';
   const otherCount = curriculum.filter(({ level }) => level === 'A2')
     .flatMap(({ scenes }) => scenes).length - offices.size;
@@ -96,6 +99,42 @@ test('workplace shows A2 office practice and its already-seen prompts stay seen 
   }
   const afterRotation = chooseExercise(profile, now, () => 0.5);
   assert(profile.seen[afterRotation.scene.id]);
+});
+
+test('new situation filters offer both levels and rotate through their prompts', () => {
+  const now = Date.UTC(2026, 11, 5);
+  for (const place of ['home', 'community', 'learning', 'services']) {
+    for (const level of ['A1', 'A2']) {
+      const profile = { ...newProfile(), start: level, place };
+      const matching = curriculum.filter((pattern) => pattern.level === level)
+        .flatMap(({ scenes }) => scenes.filter((scene) => scene.place === place));
+      assert(matching.length >= 3, place + ' ' + level);
+      for (const _ of matching) {
+        const selection = chooseExercise(profile, now, () => 0.4);
+        assert.equal(selection.pattern.level, level);
+        assert.equal(selection.scene.place, place);
+        assert(!profile.seen[selection.scene.id]);
+        recordExercise(profile, selection, now);
+      }
+      assert.deepEqual(new Set(Object.keys(profile.seen)), new Set(matching.map(({ id }) => id)));
+    }
+  }
+});
+
+test('older rotation data keeps already seen questions behind the newly added ones', () => {
+  const now = Date.UTC(2026, 11, 5);
+  const profile = { ...newProfile(), start: 'A2', place: 'work' };
+  profile.rotationStarts['A2:work'] = now - 100;
+  const previousPatterns = new Set(['lateness', 'permission', 'meeting', 'work-problem']);
+  for (const { id, scenes } of curriculum.filter(({ id }) => previousPatterns.has(id))) {
+    const officeScenes = scenes.filter(({ place }) => place === 'work');
+    for (const scene of officeScenes) profile.seen[scene.id] = now;
+    profile.credit[id] = { scenes: officeScenes.slice(0, 3).map((scene) => scene.id), due: now + 86400000 };
+  }
+  const selection = chooseExercise(profile, now, () => 0);
+  assert.equal(selection.scene.place, 'work');
+  assert(!previousPatterns.has(selection.pattern.id));
+  assert(mastered(profile, findScene('work-problem-1').pattern));
 });
 
 test('due reviews draw a fresh scene and skipping one yields a regular prompt', () => {
@@ -151,18 +190,45 @@ test('an unfinished answer resumes but a blank or already checked answer can adv
 test('prepared questions are unique and every topic is masterable in each of its situations', () => {
   const ids = new Set();
   const prompts = new Set();
-  for (const { scenes } of curriculum) {
+  for (const { scenes } of practiceBank) {
     const counts = {};
     for (const { id, place, prompt } of scenes) {
       assert(Object.hasOwn(places, place));
       counts[place] = (counts[place] ?? 0) + 1;
       assert(!ids.has(id), id);
-      assert(!prompts.has(prompt), prompt);
+      assert(!prompts.has(promptKey(prompt)), prompt);
       ids.add(id);
-      prompts.add(prompt);
+      prompts.add(promptKey(prompt));
     }
     assert(Object.values(counts).every((count) => count >= 3));
   }
+});
+
+test('grammar hints have a reading for every kanji run', () => {
+  for (const { target } of curriculum) {
+    const readings = grammarFurigana(target);
+    assert.equal(furiganaSpans(target, readings).length, readings.length, target);
+  }
+});
+
+test('furigana aligns repeated kanji with their own readings and ignores invalid entries', () => {
+  const value = '今日、小学校に行く。次は学校へ行列。';
+  const readings = [
+    { text: '今日', reading: 'きょう' },
+    { text: '駅', reading: 'えき' },
+    { text: '小学校', reading: '<img>' },
+    { text: '行', reading: 'い' },
+    { text: '次', reading: '' },
+    { text: '学校', reading: 'がっこう' },
+    { text: '行列', reading: 'ぎょうれつ' },
+  ];
+  assert.deepEqual(furiganaSpans(value, readings).map(({ start, end, reading }) => [value.slice(start, end), reading]), [
+    ['今日', 'きょう'], ['行', 'い'], ['学校', 'がっこう'], ['行列', 'ぎょうれつ'],
+  ]);
+  assert.deepEqual(furiganaSpans(value), []);
+  assert.deepEqual(furiganaSpans('かなだけ。', readings), []);
+  assert.deepEqual(furiganaSpans('上と上', [{ text: '上', reading: '' }, { text: '上', reading: 'うえ' }]),
+    [{ start: 2, end: 3, reading: 'うえ' }]);
 });
 
 function request(route, data, extraHeaders) {
@@ -184,11 +250,16 @@ test('free practice reviews a Japanese sentence without a curriculum exercise', 
     verdict: 'revise',
     explanation: 'Use に to mark the destination of 行きました.',
     naturalJapanese: '昨日、駅に行きました。',
+    furigana: {
+      naturalJapanese: [{ text: '昨日', reading: 'きのう' }, { text: '駅', reading: 'えき' }, { text: '行', reading: 'い' }],
+      explanation: [{ text: '行', reading: 'い' }],
+    },
   };
   const response = await api(request('free-feedback', { sentence: '  昨日、駅を行きました。  ' }),
     { OPENAI_API_KEY: 'test-key' }, async (_url, options) => {
       const body = JSON.parse(options.body);
       assert.equal(body.text.format.name, 'free_practice_feedback');
+      assert.deepEqual(body.text.format.schema.properties.furigana.required, ['explanation', 'naturalJapanese']);
       assert.deepEqual(JSON.parse(body.input[1].content), { sentence: '昨日、駅を行きました。' });
       return modelResponse(result);
     });
@@ -213,6 +284,15 @@ test('free practice validates input and requires a natural Japanese result for a
 
 test('structured GPT feedback uses the server credential and the selected exercise', async () => {
   const answer = 'あいすこーひーをひとつください';
+  const result = {
+    ...good,
+    furigana: {
+      whatWorked: [], correction: [], grammarTitle: [], grammar: [],
+      exampleJapanese: [{ text: '緑茶', reading: 'りょくちゃ' }],
+      reference: [{ text: '一', reading: 'ひと' }],
+      answer: [],
+    },
+  };
   const response = await api(request('feedback', { scene: 'ordering-1', answer }),
     { OPENAI_API_KEY: 'test-key', OPENAI_MODEL: 'test-model' }, async (url, options) => {
       assert.equal(url, 'https://api.openai.com/v1/responses');
@@ -222,14 +302,15 @@ test('structured GPT feedback uses the server credential and the selected exerci
       assert.equal(body.store, false);
       assert.equal(body.text.format.type, 'json_schema');
       assert.equal(body.text.format.strict, true);
+      assert.deepEqual(body.text.format.schema.properties.furigana.required, Object.keys(result.furigana));
       assert.equal(JSON.parse(body.input[1].content).answer, answer);
       assert.equal(JSON.parse(body.input[1].content).English, curriculum[0].scenes[0].prompt);
       assert.equal(JSON.parse(body.input[1].content).target, curriculum[0].target);
       assert.match(body.input[0].content, /name the actual Japanese construction/);
-      return modelResponse(good);
+      return modelResponse(result);
     });
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), good);
+  assert.deepEqual(await response.json(), result);
 });
 
 test('BSD answers use the matching reference without requiring curriculum grammar', async () => {

@@ -4,9 +4,13 @@ Translate short English prompts into Japanese. Choose A1 or A2 and pick a situat
 
 Practice shuffles prepared prompts across grammar patterns. Prompts you see or skip count toward the current rotation on this device. Due reviews can come up between regular exercises and use the least recently shown prompts for the pattern. Use **Generate a variation** for an extra GPT exercise tied to the current objective.
 
+The A1 and A2 pool includes 170 original practice prompts. **Any situation** includes home and housing, community events, classes and study, and getting around town, alongside the existing situations. Practice includes borrowing supplies, asking about a course, giving a work estimate, and explaining who gave you a gift. The prompts follow the Japan Foundation’s [Starter Can-do objectives](https://www.irodori.jpf.go.jp/assets/data/starter/pdf/X_candocheck.pdf) and [Elementary 1 Can-do objectives](https://www.irodori.jpf.go.jp/assets/data/elementary01/pdf/Y_candocheck.pdf).
+
 Opening Practice again starts a fresh question when your previous answer is blank or already checked. An unfinished translation reopens with its question.
 
 In **Free practice**, write your own Japanese sentence to get a verdict, a brief English explanation, and a natural Japanese version. Your draft and its latest feedback are saved in the browser.
+
+Furigana appears above kanji in grammar hints and in new feedback, including reference translations and the Japanese examples. New attempts keep their readings in **Progress**.
 
 **Business dialogues** adds 90 English–Japanese practice pairs from the Business Scene Dialogue corpus, © 2020 The University of Tokyo. This noncommercial selection preserves the paired sentences and shortens scenario titles for display. It draws from the published development and evaluation splits and retains the source split, scenario ID, and turn number for each pair. These dialogues have no assigned CEFR level or curriculum mastery credit. [Pinned BSD source](https://github.com/tsuruoka-lab/BSD/tree/050fd4241da458377c1ce26b2c31b0af0a20e444) · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) · [Rikters et al. (2019), Designing the Business Conversation Corpus](https://aclanthology.org/D19-5204/)
 

@@ -1,4 +1,5 @@
 import { curriculum, findScene, places, preparedPromptKeys, promptKey } from './curriculum.js';
+import { grammarFurigana, renderFurigana } from './furigana.js';
 import { applyFeedback, chooseExercise, mastered, masteryTarget, newProfile, recordExercise, shouldResumeExercise } from './progress.js';
 
 const element = (id) => document.getElementById(id);
@@ -82,7 +83,8 @@ function render() {
   text('prompt', exercise.prompt);
   element('pattern-name').parentElement.hidden = !hasPattern;
   text('pattern-name', hasPattern ? pattern.title : '');
-  text('pattern-expression', pattern.target ?? '');
+  const target = pattern.target ?? '';
+  renderFurigana(element('pattern-expression'), target, grammarFurigana(target));
   text('goal', pattern.canDo ?? '© 2020 The University of Tokyo');
   const lesson = element('lesson');
   const book = pattern.level === 'A1' ? 'Starter' : 'Elementary 1';
@@ -131,14 +133,17 @@ function renderFeedback(hasPattern) {
   if (!feedback) return;
   text('verdict', verdictLabels[feedback.verdict]);
   element('verdict').dataset.verdict = feedback.verdict;
-  text('worked', feedback.whatWorked);
-  text('correction', feedback.correction);
-  text('grammar-title', feedback.grammarTitle || 'Grammar to keep');
-  text('grammar', feedback.grammar);
-  text('example-ja', feedback.exampleJapanese);
+  const readings = feedback.furigana;
+  renderFurigana(element('worked'), feedback.whatWorked, readings?.whatWorked);
+  renderFurigana(element('correction'), feedback.correction, readings?.correction);
+  renderFurigana(element('grammar-title'), feedback.grammarTitle || 'Grammar to keep', readings?.grammarTitle);
+  renderFurigana(element('grammar'), feedback.grammar, readings?.grammar);
+  renderFurigana(element('example-ja'), feedback.exampleJapanese, readings?.exampleJapanese);
   text('example-en', feedback.exampleEnglish);
-  text('reference', feedback.reference);
-  text('readings', feedback.readings.value);
+  renderFurigana(element('reference'), feedback.reference, readings?.reference);
+  const legacyReadings = readings ? '' : feedback.readings?.value ?? '';
+  text('readings', legacyReadings);
+  element('readings').hidden = !legacyReadings;
   const messages = {
     mastered: 'Pattern mastered. Your first review is due tomorrow.',
     credit: 'One new situation counts toward mastery.',
@@ -184,13 +189,14 @@ function renderProgress() {
     const summary = document.createElement('summary');
     summary.textContent = item.prompt;
     entry.append(summary);
+    const readings = item.feedback.furigana;
     const lines = [
       ['en', verdictLabels[item.feedback.verdict]],
-      ['ja', item.answer, 'Your translation'],
-      ['en', item.feedback.grammar],
-      ['ja', item.feedback.reference, 'Reference translation'],
+      ['ja', item.answer, 'Your translation', readings?.answer],
+      ['en', item.feedback.grammar, '', readings?.grammar],
+      ['ja', item.feedback.reference, 'Reference translation', readings?.reference],
     ];
-    for (const [lang, value, label] of lines) {
+    for (const [lang, value, label, annotations] of lines) {
       const line = document.createElement('p');
       if (label) {
         const caption = document.createElement('strong');
@@ -200,7 +206,7 @@ function renderProgress() {
       }
       const content = document.createElement('span');
       content.lang = lang;
-      content.textContent = value;
+      renderFurigana(content, value, annotations);
       line.append(content);
       entry.append(line);
     }
@@ -328,9 +334,9 @@ function renderFreePractice() {
   if (!result) return;
   text('free-verdict', freeVerdictLabels[result.verdict]);
   element('free-verdict').dataset.verdict = result.verdict === 'natural' ? 'correct' : 'revise';
-  text('free-explanation', result.explanation);
+  renderFurigana(element('free-explanation'), result.explanation, result.furigana?.explanation);
   element('free-reference').hidden = !result.naturalJapanese;
-  text('free-natural', result.naturalJapanese);
+  renderFurigana(element('free-natural'), result.naturalJapanese, result.furigana?.naturalJapanese);
 }
 
 for (const [place, label] of [['', 'Any situation'], ...Object.entries(places)]) {

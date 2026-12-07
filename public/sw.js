@@ -1,5 +1,5 @@
-const cacheName = 'hibi-japanese-shell-v9';
-const assets = ['/', '/style.css', '/app.js', '/curriculum.js', '/business-dialogues.js', '/progress.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/barlow-semi-condensed-600.woff2'];
+const cacheName = 'hibi-japanese-shell-v12';
+const assets = ['/', '/style.css', '/app.js', '/curriculum.js', '/business-dialogues.js', '/progress.js', '/furigana.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/barlow-semi-condensed-600.woff2'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(cacheName).then(async (cache) => {

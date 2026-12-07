@@ -18,6 +18,15 @@
         ],
         "createdAt": "2026-12-04T16:21:53.959Z",
         "reason": "Agent: measured the flagged boundaries at 390px and 1440px. Section headings have 13px above their visible text, and worksheet, feedback, progress, and dialog text has 20–53px of horizontal inset from container or child styles. Full-width bands and rules are intentional."
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "test/practice.test.js"
+        ],
+        "createdAt": "2026-12-07T08:46:36.443Z",
+        "reason": "Codex: line 219 supplies literal <img> as an invalid furigana reading to verify malformed annotations are rejected. This string is test input."
       }
     ]
   }
