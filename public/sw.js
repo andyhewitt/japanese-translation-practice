@@ -1,4 +1,4 @@
-const cacheName = 'hibi-japanese-shell-v12';
+const cacheName = 'hibi-japanese-shell-v13';
 const assets = ['/', '/style.css', '/app.js', '/curriculum.js', '/business-dialogues.js', '/progress.js', '/furigana.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/barlow-semi-condensed-600.woff2'];
 
 self.addEventListener('install', (event) => {

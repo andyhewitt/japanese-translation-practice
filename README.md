@@ -24,7 +24,7 @@ Requires Node.js 22 or newer. No package installation is needed.
 2. Run `npm run dev` and open http://127.0.0.1:4173.
 3. Run `npm test` to check progression, the tutor request contract, and the deployed Worker's access rules.
 
-The prepared exercises and interface can be explored without a key. The feedback endpoint reports that GPT is awaiting a connection and the draft remains available. The API key is never included in the browser assets. You can override the default model with `OPENAI_MODEL`.
+The prepared exercises and interface can be explored without a key. The feedback endpoint reports that GPT is awaiting a connection and the draft remains available. The API key is never included in the browser assets. The tutor uses GPT-6 Luna by default. Set `OPENAI_MODEL` to override it.
 
 ## Deploy privately to Cloudflare Workers
 

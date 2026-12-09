@@ -357,6 +357,8 @@ progress::-moz-progress-bar { background: var(--focus); }
   border-top: 1px solid var(--line);
 }
 .jp { font: 600 1.125rem/1.65 var(--font-ja); }
+.submitted-translation { white-space: pre-wrap; overflow-wrap: anywhere; }
+.answer-correction { margin-block-start: 14px; }
 ruby { font-family: var(--font-ja); ruby-position: over; }
 rt { color: var(--muted); font-size: max(.65em, .6875rem); font-weight: 400; line-height: 1.2; }
 .muted { color: var(--muted); }

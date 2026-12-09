@@ -328,6 +328,19 @@ test('BSD answers use the matching reference without requiring curriculum gramma
   assert.equal(response.status, 200);
 });
 
+test('a revision must explain a change to the submitted wording', async () => {
+  const body = { scene: 'ordering-1', answer: '冷たいコーヒーを一人ください。' };
+  const missing = await api(request('feedback', body), { OPENAI_API_KEY: 'test-key' },
+    async () => modelResponse({ ...good, verdict: 'revise', correction: '' }));
+  assert.equal(missing.status, 502);
+
+  const correction = 'Use 一杯 in place of 一人. 一人 counts people, and 一杯 counts cups or servings.';
+  const response = await api(request('feedback', body), { OPENAI_API_KEY: 'test-key' },
+    async () => modelResponse({ ...good, verdict: 'revise', correction }));
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).correction, correction);
+});
+
 test('variation stays tied to the selected curriculum objective', async () => {
   const variant = {
     context: 'You’re at a café counter. Speak to the barista.',
@@ -338,6 +351,7 @@ test('variation stays tied to the selected curriculum objective', async () => {
     { OPENAI_API_KEY: 'test-key' }, async (_url, options) => {
       const body = JSON.parse(options.body);
       assert.equal(body.text.format.name, 'exercise');
+      assert.equal(body.model, 'gpt-6-luna');
       assert.equal(JSON.parse(body.input[1].content).objective, curriculum[0].canDo);
       assert.equal(JSON.parse(body.input[1].content).practice, undefined);
       return modelResponse(variant);
@@ -396,6 +410,7 @@ test('variation retries an unusable model reply and returns a fresh question', a
     { ...fresh, prompt: previous },
     { ...fresh, prompt: previous.toUpperCase().replace('.', '!') },
     { ...fresh, context: 'Ask politely using ください.' },
+    { ...fresh, reference: 'One large herbal tea, please.' },
   ]) {
     const replies = [bad, fresh];
     const response = await api(request('variation', { scene: 'ordering-1', previous }),

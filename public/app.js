@@ -122,7 +122,7 @@ function render() {
 }
 
 function renderFeedback(hasPattern) {
-  const { feedback, event } = profile.exercise;
+  const { checkedAnswer, feedback, event } = profile.exercise;
   const panel = element('feedback');
   const next = element('next');
   const nextContainer = element(feedback ? 'feedback-actions' : 'answer-actions');
@@ -134,7 +134,11 @@ function renderFeedback(hasPattern) {
   text('verdict', verdictLabels[feedback.verdict]);
   element('verdict').dataset.verdict = feedback.verdict;
   const readings = feedback.furigana;
+  element('feedback-attempt').hidden = !checkedAnswer;
+  renderFurigana(element('submitted-translation'), checkedAnswer ?? '', readings?.answer);
   renderFurigana(element('worked'), feedback.whatWorked, readings?.whatWorked);
+  element('answer-correction').hidden = !feedback.correction;
+  text('correction-title', feedback.verdict === 'alternative' ? 'Try the target pattern' : 'What to improve');
   renderFurigana(element('correction'), feedback.correction, readings?.correction);
   renderFurigana(element('grammar-title'), feedback.grammarTitle || 'Grammar to keep', readings?.grammarTitle);
   renderFurigana(element('grammar'), feedback.grammar, readings?.grammar);
@@ -193,10 +197,12 @@ function renderProgress() {
     const lines = [
       ['en', verdictLabels[item.feedback.verdict]],
       ['ja', item.answer, 'Your translation', readings?.answer],
+      ['en', item.feedback.correction, item.feedback.verdict === 'alternative' ? 'Try the target pattern' : 'What to improve', readings?.correction],
       ['en', item.feedback.grammar, '', readings?.grammar],
       ['ja', item.feedback.reference, 'Reference translation', readings?.reference],
     ];
     for (const [lang, value, label, annotations] of lines) {
+      if (!value) continue;
       const line = document.createElement('p');
       if (label) {
         const caption = document.createElement('strong');
