@@ -299,6 +299,7 @@ test('structured GPT feedback uses the server credential and the selected exerci
       assert.equal(options.headers.Authorization, 'Bearer test-key');
       const body = JSON.parse(options.body);
       assert.equal(body.model, 'test-model');
+      assert.equal(body.reasoning, undefined);
       assert.equal(body.store, false);
       assert.equal(body.text.format.type, 'json_schema');
       assert.equal(body.text.format.strict, true);
@@ -341,6 +342,20 @@ test('a revision must explain a change to the submitted wording', async () => {
   assert.equal((await response.json()).correction, correction);
 });
 
+test('Luna retries incomplete feedback at medium reasoning after trying low first', async () => {
+  const efforts = [];
+  const body = { scene: 'ordering-1', answer: 'アイスコーヒーを一杯お願いします。' };
+  const correction = 'Your wording works. To use the target, say 「アイスコーヒーを一杯ください」.';
+  const response = await api(request('feedback', body), { OPENAI_API_KEY: 'test-key' }, async (_url, options) => {
+    const { reasoning } = JSON.parse(options.body);
+    efforts.push(reasoning.effort);
+    return modelResponse({ ...good, verdict: 'alternative', correction: reasoning.effort === 'low' ? '' : correction });
+  });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).correction, correction);
+  assert.deepEqual(efforts, ['low', 'medium']);
+});
+
 test('feedback retries a Japanese correction and keeps Japanese examples in the English rewrite', async () => {
   const body = { scene: 'ordering-1', answer: 'アイスコーヒーを一人ください。' };
   const japanese = '「一人」は人を数えるので、飲み物には「一杯」を使いましょう。';
@@ -370,6 +385,7 @@ test('variation stays tied to the selected curriculum objective', async () => {
       const body = JSON.parse(options.body);
       assert.equal(body.text.format.name, 'exercise');
       assert.equal(body.model, 'gpt-6-luna');
+      assert.deepEqual(body.reasoning, { effort: 'low' });
       assert.equal(JSON.parse(body.input[1].content).objective, curriculum[0].canDo);
       assert.equal(JSON.parse(body.input[1].content).practice, undefined);
       return modelResponse(variant);

@@ -1,5 +1,6 @@
 import { findScene, places, preparedPromptKeys, promptKey } from '../public/curriculum.js';
 
+const lunaModel = 'gpt-6-luna';
 const string = { type: 'string' };
 const schema = (properties) => ({
   type: 'object', properties, required: Object.keys(properties), additionalProperties: false,
@@ -84,13 +85,14 @@ async function providerFailure(response) {
   return new TutorFailure(statusCodes[response.status] ?? 'unavailable', response);
 }
 
-async function callModel(key, model, name, format, instructions, data, fetcher, signal = AbortSignal.timeout(25000)) {
+async function callModel(key, model, name, format, instructions, data, fetcher, signal = AbortSignal.timeout(25000), effort = 'low') {
   const response = await fetcher('https://api.openai.com/v1/responses', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model,
       store: false,
+      reasoning: model === lunaModel ? { effort } : undefined,
       max_output_tokens: format.properties.furigana ? 3000 : 1300,
       input: [
         { role: 'developer', content: tutor + '\n' + instructions },
@@ -155,7 +157,7 @@ export async function api(request, env, fetcher = fetch) {
   }
   const key = env.OPENAI_API_KEY?.trim();
   if (!key) return json({ error: 'GPT is awaiting a server connection. Your draft stays on this device.' }, 503);
-  const model = env.OPENAI_MODEL?.trim() || 'gpt-6-luna';
+  const model = env.OPENAI_MODEL?.trim() || lunaModel;
   let body;
   try {
     if (!request.headers.get('content-type')?.startsWith('application/json')) {
@@ -246,8 +248,8 @@ Explain a relevant rule in grammar. Give a fresh Japanese example and an accurat
 ${furiganaInstructions} Use the original submitted answer for furigana.answer.`;
     const data = { ...goal, English: exercise.prompt, situation: exercise.context, reference: exercise.reference, answer: body.answer.trim() };
     const signal = AbortSignal.timeout(25000);
-    const review = async (prompt) => {
-      const result = await callModel(key, model, 'translation_feedback', feedbackSchema, prompt, data, fetcher, signal);
+    const review = async (prompt, effort) => {
+      const result = await callModel(key, model, 'translation_feedback', feedbackSchema, prompt, data, fetcher, signal, effort);
       if (!feedbackSchema.properties.verdict.enum.includes(result?.verdict) ||
           !['whatWorked', 'correction', 'grammarTitle', 'grammar', 'exampleJapanese', 'exampleEnglish', 'reference']
             .every((field) => typeof result[field] === 'string') ||
@@ -255,12 +257,19 @@ ${furiganaInstructions} Use the original submitted answer for furigana.answer.`;
           (result.verdict !== 'correct' && !textWithin(result.correction, 500))) {
         throw new TutorFailure('invalid_output');
       }
+      if (!hasEnglishCorrection(result.correction)) throw new TutorFailure('invalid_output', undefined, 'correction_language');
       return result;
     };
-    let result = await review(instructions);
-    if (!hasEnglishCorrection(result.correction)) {
-      result = await review(instructions + ' The previous correction did not meet the language requirement. ' + englishCorrection);
-      if (!hasEnglishCorrection(result.correction)) throw new TutorFailure('invalid_output', undefined, 'correction_language');
+    let result;
+    try {
+      result = await review(instructions);
+    } catch (error) {
+      if (signal.aborted || error.code !== 'invalid_output' ||
+          (model !== lunaModel && error.detail !== 'correction_language')) throw error;
+      const retry = error.detail === 'correction_language'
+        ? ' The previous correction did not meet the language requirement. ' + englishCorrection
+        : ' The previous feedback was incomplete. Fill all required fields and include a specific English correction for revise or alternative.';
+      result = await review(instructions + retry, 'medium');
     }
     // Older app shells still read readings.value when displaying feedback.
     return json({ readings: { value: '' }, ...result });
