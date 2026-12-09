@@ -334,11 +334,29 @@ test('a revision must explain a change to the submitted wording', async () => {
     async () => modelResponse({ ...good, verdict: 'revise', correction: '' }));
   assert.equal(missing.status, 502);
 
-  const correction = 'Use 一杯 in place of 一人. 一人 counts people, and 一杯 counts cups or servings.';
+  const correction = 'Use 「一杯」 in place of 「一人」. 「一人」 counts people, and 「一杯」 counts cups or servings.';
   const response = await api(request('feedback', body), { OPENAI_API_KEY: 'test-key' },
     async () => modelResponse({ ...good, verdict: 'revise', correction }));
   assert.equal(response.status, 200);
   assert.equal((await response.json()).correction, correction);
+});
+
+test('feedback retries a Japanese correction and keeps Japanese examples in the English rewrite', async () => {
+  const body = { scene: 'ordering-1', answer: 'アイスコーヒーを一人ください。' };
+  const japanese = '「一人」は人を数えるので、飲み物には「一杯」を使いましょう。';
+  const english = 'Use 「一杯」 for a cup. 「一人」 counts people.';
+  for (const first of [japanese, 'Use 「一杯」. 「一人」は人を数えます。']) {
+    let calls = 0;
+    const response = await api(request('feedback', body), { OPENAI_API_KEY: 'test-key' }, async () =>
+      modelResponse({ ...good, verdict: 'revise', correction: calls++ === 0 ? first : english }));
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).correction, english);
+    assert.equal(calls, 2);
+  }
+
+  const unusable = await api(request('feedback', body), { OPENAI_API_KEY: 'test-key' },
+    async () => modelResponse({ ...good, verdict: 'revise', correction: japanese }));
+  assert.equal(unusable.status, 502);
 });
 
 test('variation stays tied to the selected curriculum objective', async () => {
